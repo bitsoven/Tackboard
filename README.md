@@ -80,21 +80,25 @@ See `.env.example` for full list: `PORT`, `HOST`, `APP_KEY`, `APP_URL`, `SESSION
 
 ## Docker / Coolify
 
+Images are built by GitHub Actions and published to
+`ghcr.io/bitsoven/trackboard:latest`. Publishing a GitHub release pushes both
+`:latest` and the release tag (e.g. `:v1.2.3` — pin deployments with the tag).
+
 ### Full stack (app + Postgres + Mailpit)
 
 ```bash
-APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+APP_KEY="$(openssl rand -base64 32)" docker compose up -d
 docker compose exec app node build/ace.js db:seed   # optional demo data
 ```
 
 App on `http://localhost:3333`, captured email on `http://localhost:8025`.
 Data (Postgres, uploads, tmp) lives in named volumes; `docker compose down -v` wipes it.
+To build from local source instead of pulling, uncomment `build` in `docker-compose.yml`.
 
 ### App only
 
 ```bash
-docker build -t trackboard .
-docker run -p 3333:3333 --env-file .env trackboard
+docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/trackboard:latest
 ```
 
 The image runs migrations on boot. To skip that and run them yourself:
@@ -106,10 +110,11 @@ docker exec -it <container> node build/ace.js migration:run --force
 ### Coolify
 
 Use **Docker Compose** as the build strategy with `docker-compose.coolify.yml`
-(Base Directory `/`). Coolify generates the domain, `APP_KEY` and the Postgres
-password, so only a domain is needed. It writes `SERVICE_URL_APP_3333`,
-`SERVICE_REALBASE64_32_APPKEY` and `SERVICE_PASSWORD_64_DB` for you; set SMTP
-variables in the UI if you want real email delivery.
+(Base Directory `/`). Coolify pulls the published image, and generates the
+domain, `APP_KEY` and the Postgres password, so only a domain is needed. It
+writes `SERVICE_URL_APP_3333`, `SERVICE_REALBASE64_32_APPKEY` and
+`SERVICE_PASSWORD_64_DB` for you; set SMTP variables in the UI if you want real
+email delivery.
 
 ## Project Structure
 

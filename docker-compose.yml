@@ -1,6 +1,6 @@
 # Trackboard — full stack (app + Postgres + Mailpit)
 #
-#   APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+#   APP_KEY="$(openssl rand -base64 32)" docker compose up -d
 #   docker compose exec app node build/ace.js db:seed   # optional demo data
 #
 # Then open http://localhost:3333 (Mailpit UI: http://localhost:8025).
@@ -13,10 +13,11 @@
 
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: trackboard:local
+    # Published by GitHub Actions. Uncomment `build` to build from local source.
+    image: ghcr.io/bitsoven/trackboard:latest
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3333}:3333"
@@ -58,6 +59,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      volumes-init:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -94,6 +97,16 @@ services:
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+  # The app runs as uid 100 (appuser). A fresh named volume is root-owned, so
+  # hand it to that user once before the app mounts it.
+  volumes-init:
+    image: alpine:3.20
+    restart: "no"
+    command: ["chown", "-R", "100:101", "/data/storage", "/data/tmp"]
+    volumes:
+      - app-storage:/data/storage
+      - app-tmp:/data/tmp
 
 volumes:
   app-storage:

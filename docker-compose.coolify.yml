@@ -3,6 +3,9 @@
 # Coolify → + New → Docker Compose (Git repository), Base Directory `/`,
 # Compose file `/docker-compose.coolify.yml`.
 #
+# The app image is built by GitHub Actions and pulled from
+# ghcr.io/bitsoven/trackboard:latest on every deploy.
+#
 # What Coolify fills in for you (do not set these by hand):
 #   SERVICE_URL_APP_3333     public HTTPS URL, routed to port 3333
 #   SERVICE_REALBASE64_32_APPKEY  APP_KEY (base64 of 32 random bytes)
@@ -17,11 +20,12 @@
 
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    # To deploy a prebuilt image instead of building, replace `build` with:
-    # image: ghcr.io/bitsoven/trackboard:latest
+    # Published by GitHub Actions. Uncomment `build` to build from source.
+    image: ghcr.io/bitsoven/trackboard:latest
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    pull_policy: always
     restart: unless-stopped
     expose:
       - "3333"
@@ -64,6 +68,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      volumes-init:
+        condition: service_completed_successfully
     healthcheck:
       test:
         [
@@ -91,6 +97,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # The app runs as uid 100 (appuser). A fresh named volume is root-owned, so
+  # hand it to that user once before the app mounts it.
+  # (One-shot service: it exits 0, so it is not part of the health signal.)
+  volumes-init:
+    image: alpine:3.20
+    restart: "no"
+    command: ["chown", "-R", "100:101", "/data/storage", "/data/tmp"]
+    volumes:
+      - app-storage:/data/storage
+      - app-tmp:/data/tmp
 
 volumes:
   app-storage:

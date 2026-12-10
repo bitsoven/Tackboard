@@ -35,17 +35,20 @@ See `.env.example` for the full list.
 
 ## Build & run (Docker)
 
+Images are built by GitHub Actions and published to
+`ghcr.io/bitsoven/trackboard:latest`. Publishing a GitHub release pushes both
+`:latest` and the release tag (e.g. `:v1.2.3` — pin deployments with the tag).
+
 Full stack — app, Postgres and Mailpit (SMTP catcher):
 
 ```bash
-APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+APP_KEY="$(openssl rand -base64 32)" docker compose up -d
 ```
 
-App-only image, pointed at your own Postgres/S3:
+App-only container, pointed at your own Postgres/S3:
 
 ```bash
-docker build -t trackboard .
-docker run -p 3333:3333 --env-file .env trackboard
+docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/trackboard:latest
 ```
 
 The image runs migrations on boot (`migration:run --force`). To migrate
@@ -58,7 +61,8 @@ docker exec -it <container> node build/ace.js migration:run --force
 ## Deploy with Coolify
 
 1. Create a **Docker Compose** resource pointing at this repo, Base Directory
-   `/`, Compose file `docker-compose.coolify.yml`.
+   `/`, Compose file `docker-compose.coolify.yml`. It pulls the published
+   image (`pull_policy: always`).
 2. Assign a domain to the `app` service — Coolify generates
    `SERVICE_URL_APP_3333`, `SERVICE_REALBASE64_32_APPKEY` (used as `APP_KEY`) and
    `SERVICE_PASSWORD_64_DB` automatically.
