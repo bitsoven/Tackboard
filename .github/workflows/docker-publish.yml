@@ -9,6 +9,10 @@ permissions:
   contents: read
   packages: write
 
+# Image name follows the product, not the git repository name.
+env:
+  IMAGE_NAME: trackboard
+
 concurrency:
   group: docker-${{ github.ref }}
   cancel-in-progress: false
@@ -19,13 +23,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # GHCR paths must be lowercase; keep the same package the compose files pull.
+      # GHCR paths must be lowercase.
       - name: Compute image name
         id: image
         env:
-          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ env.IMAGE_NAME }}
         run: |
-          name="ghcr.io/$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
+          owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
+          name="ghcr.io/${owner}/${NAME}"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "Image: $name"
 
@@ -36,12 +42,17 @@ jobs:
           TAG: ${{ github.event.release.tag_name || github.ref_name }}
           IS_RELEASE: ${{ github.event_name == 'release' }}
           IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          # Manual runs on the default branch may move `latest` (bootstrap/republish).
+          ON_DEFAULT_BRANCH: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         run: |
           tags="${IMAGE}:${TAG}"
-          # `latest` only for stable releases, never for prereleases or manual runs.
           if [ "$IS_RELEASE" = "true" ] && [ "$IS_PRERELEASE" != "true" ]; then
             tags="${tags},${IMAGE}:latest"
+          elif [ "$ON_DEFAULT_BRANCH" = "true" ]; then
+            tags="${tags},${IMAGE}:latest"
           fi
+          # The release tag may already be "latest"; keep the list unique.
+          tags="$(printf '%s' "$tags" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)"
           echo "list=${tags}" >> "$GITHUB_OUTPUT"
           echo "Publishing: ${tags}"
 
