@@ -36,7 +36,7 @@ See `.env.example` for the full list.
 ## Build & run (Docker)
 
 Images are built by GitHub Actions and published to
-`ghcr.io/bitsoven/trackboard:latest`. Publishing a GitHub release pushes both
+`ghcr.io/bitsoven/tackboard:latest`. Publishing a GitHub release pushes both
 `:latest` and the release tag (e.g. `:v1.2.3` — pin deployments with the tag).
 
 Full stack — app, Postgres and Mailpit (SMTP catcher):
@@ -48,7 +48,7 @@ APP_KEY="$(openssl rand -base64 32)" docker compose up -d
 App-only container, pointed at your own Postgres/S3:
 
 ```bash
-docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/trackboard:latest
+docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/tackboard:latest
 ```
 
 The image runs migrations on boot (`migration:run --force`). To migrate

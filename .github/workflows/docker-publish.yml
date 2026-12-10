@@ -9,9 +9,7 @@ permissions:
   contents: read
   packages: write
 
-# Image name follows the product, not the git repository name.
-env:
-  IMAGE_NAME: trackboard
+# The package name follows the repository (lowercased) so GITHUB_TOKEN can push it.
 
 concurrency:
   group: docker-${{ github.ref }}
@@ -27,11 +25,9 @@ jobs:
       - name: Compute image name
         id: image
         env:
-          OWNER: ${{ github.repository_owner }}
-          NAME: ${{ env.IMAGE_NAME }}
+          REPO: ${{ github.repository }}
         run: |
-          owner="$(printf '%s' "$OWNER" | tr '[:upper:]' '[:lower:]')"
-          name="ghcr.io/${owner}/${NAME}"
+          name="ghcr.io/$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "Image: $name"
 

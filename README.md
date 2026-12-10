@@ -81,7 +81,7 @@ See `.env.example` for full list: `PORT`, `HOST`, `APP_KEY`, `APP_URL`, `SESSION
 ## Docker / Coolify
 
 Images are built by GitHub Actions and published to
-`ghcr.io/bitsoven/trackboard:latest`. Publishing a GitHub release pushes both
+`ghcr.io/bitsoven/tackboard:latest`. Publishing a GitHub release pushes both
 `:latest` and the release tag (e.g. `:v1.2.3` — pin deployments with the tag).
 
 ### Full stack (app + Postgres + Mailpit)
@@ -98,7 +98,7 @@ To build from local source instead of pulling, uncomment `build` in `docker-comp
 ### App only
 
 ```bash
-docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/trackboard:latest
+docker run -p 3333:3333 --env-file .env ghcr.io/bitsoven/tackboard:latest
 ```
 
 The image runs migrations on boot. To skip that and run them yourself:

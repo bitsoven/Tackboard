@@ -4,7 +4,7 @@
 # Compose file `/docker-compose.coolify.yml`.
 #
 # The app image is built by GitHub Actions and pulled from
-# ghcr.io/bitsoven/trackboard:latest on every deploy.
+# ghcr.io/bitsoven/tackboard:latest on every deploy.
 #
 # What Coolify fills in for you (do not set these by hand):
 #   SERVICE_URL_APP_3333     public HTTPS URL, routed to port 3333
@@ -21,7 +21,7 @@
 services:
   app:
     # Published by GitHub Actions. Uncomment `build` to build from source.
-    image: ghcr.io/bitsoven/trackboard:latest
+    image: ghcr.io/bitsoven/tackboard:latest
     # build:
     #   context: .
     #   dockerfile: Dockerfile

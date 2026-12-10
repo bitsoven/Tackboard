@@ -14,7 +14,7 @@
 services:
   app:
     # Published by GitHub Actions. Uncomment `build` to build from local source.
-    image: ghcr.io/bitsoven/trackboard:latest
+    image: ghcr.io/bitsoven/tackboard:latest
     # build:
     #   context: .
     #   dockerfile: Dockerfile
