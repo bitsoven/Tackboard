@@ -1,0 +1,98 @@
+# Trackboard — Coolify (Docker Compose resource)
+#
+# Coolify → + New → Docker Compose (Git repository), Base Directory `/`,
+# Compose file `/docker-compose.coolify.yml`.
+#
+# What Coolify fills in for you (do not set these by hand):
+#   SERVICE_URL_APP_3333     public HTTPS URL, routed to port 3333
+#   SERVICE_REALBASE64_32_APPKEY  APP_KEY (base64 of 32 random bytes)
+#   SERVICE_PASSWORD_64_DB   Postgres password, shared by app + db
+#
+# Everything else is a normal editable variable with a safe default, so the
+# stack deploys with just a domain. Do NOT publish `ports:` here — Coolify's
+# proxy reaches the container over the resource network and terminates TLS.
+#
+# Uploads and the (optional) sqlite file live on named volumes inside the
+# Docker Compose resource, so they survive redeploys.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # To deploy a prebuilt image instead of building, replace `build` with:
+    # image: ghcr.io/bitsoven/trackboard:latest
+    restart: unless-stopped
+    expose:
+      - "3333"
+    environment:
+      SERVICE_URL_APP_3333: /
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3333
+      TZ: ${TZ:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_KEY: ${SERVICE_REALBASE64_32_APPKEY}
+      APP_URL: ${APP_URL:-${SERVICE_URL_APP_3333}}
+      SESSION_DRIVER: cookie
+      DB_CONNECTION: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-trackboard}
+      DB_PASSWORD: ${SERVICE_PASSWORD_64_DB}
+      DB_DATABASE: ${DB_DATABASE:-trackboard}
+      DRIVE_DISK: ${DRIVE_DISK:-fs}
+      # S3 / MinIO instead of local disk:
+      # DRIVE_DISK: s3
+      # S3_ENDPOINT: ${S3_ENDPOINT}
+      # S3_REGION: ${S3_REGION:-us-east-1}
+      # S3_BUCKET: ${S3_BUCKET:-trackboard}
+      # S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      # S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      # S3_FORCE_PATH_STYLE: true
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Trackboard}
+      REPLY_TO_DOMAIN: ${REPLY_TO_DOMAIN:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    volumes:
+      - app-storage:/app/storage
+      - app-tmp:/app/build/tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3333/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-trackboard}
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_DB}
+      POSTGRES_DB: ${DB_DATABASE:-trackboard}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-trackboard} -d ${DB_DATABASE:-trackboard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app-storage:
+  app-tmp:
+  db-data:

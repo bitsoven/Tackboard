@@ -1,6 +1,6 @@
 # Trackboard — Self-Hosted Bug Reporting Tool
 
-Stack: AdonisJS v7 (Lucid, VineJS) · Inertia + Vue 3 (admin console) · Preact (embeddable widget) · PostgreSQL · MinIO/S3 · Docker (app only)
+Stack: AdonisJS v7 (Lucid, VineJS) · Inertia + Vue 3 (admin console) · Preact (embeddable widget) · PostgreSQL · MinIO/S3 · Docker / Docker Compose
 
 ## Prerequisites
 
@@ -9,7 +9,7 @@ Stack: AdonisJS v7 (Lucid, VineJS) · Inertia + Vue 3 (admin console) · Preact 
   - PostgreSQL (e.g. `postgres:16` on your home lab)
   - MinIO / S3-compatible storage (bucket for screenshots)
 
-No `docker-compose` in this repo — point the app at your existing Postgres + MinIO via env vars.
+Prefer containers? `docker compose up -d --build` brings up the app, Postgres and Mailpit in one go — see [Docker / Coolify](#docker--coolify). Otherwise point the app at your existing Postgres + MinIO via env vars.
 
 ## Local Setup
 
@@ -80,14 +80,36 @@ See `.env.example` for full list: `PORT`, `HOST`, `APP_KEY`, `APP_URL`, `SESSION
 
 ## Docker / Coolify
 
-Single `Dockerfile` (no compose) — build and deploy the app, inject env vars pointing at your existing Postgres + MinIO:
+### Full stack (app + Postgres + Mailpit)
+
+```bash
+APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+docker compose exec app node build/ace.js db:seed   # optional demo data
+```
+
+App on `http://localhost:3333`, captured email on `http://localhost:8025`.
+Data (Postgres, uploads, tmp) lives in named volumes; `docker compose down -v` wipes it.
+
+### App only
 
 ```bash
 docker build -t trackboard .
 docker run -p 3333:3333 --env-file .env trackboard
 ```
 
-For Coolify: create service from `Dockerfile`, set env vars in UI (`DB_HOST`, `S3_ENDPOINT`, etc.), no extra containers needed.
+The image runs migrations on boot. To skip that and run them yourself:
+
+```bash
+docker exec -it <container> node build/ace.js migration:run --force
+```
+
+### Coolify
+
+Use **Docker Compose** as the build strategy with `docker-compose.coolify.yml`
+(Base Directory `/`). Coolify generates the domain, `APP_KEY` and the Postgres
+password, so only a domain is needed. It writes `SERVICE_URL_APP_3333`,
+`SERVICE_REALBASE64_32_APPKEY` and `SERVICE_PASSWORD_64_DB` for you; set SMTP
+variables in the UI if you want real email delivery.
 
 ## Project Structure
 

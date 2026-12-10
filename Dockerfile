@@ -27,6 +27,7 @@ RUN pnpm prune --prod
 
 # ---------- 3. Runtime (minimal) ----------
 FROM node:24-alpine AS runtime
+LABEL org.opencontainers.image.source="https://github.com/bitsoven/trackboard"
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3333 \
@@ -44,6 +45,12 @@ COPY --from=build --chown=appuser:appgroup /app/public ./public
 COPY --from=build --chown=appuser:appgroup /app/resources ./resources
 # Keep .env.example as reference, real env comes from `docker run --env-file` / orchestrator
 COPY --chown=appuser:appgroup .env.example ./.env.example
+
+# Writable paths (owned by the runtime user so mounted volumes inherit access):
+#   /app/storage      -> fs drive disk (DRIVE_DISK=fs)
+#   /app/build/tmp    -> sqlite database when DB_CONNECTION=sqlite
+RUN mkdir -p /app/storage /app/build/tmp \
+  && chown -R appuser:appgroup /app/storage /app/build/tmp
 
 # Adonis needs APP_KEY at runtime; healthcheck (no dedicated /health route, use /)
 EXPOSE 3333

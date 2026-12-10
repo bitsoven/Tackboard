@@ -1,13 +1,16 @@
 # Self-hosting Trackboard
 
-Trackboard is a single container app. There is **no `docker-compose`** in this
-repo — the app is pointed at the Postgres and MinIO/S3 you already run in your
-home lab via environment variables.
+Trackboard runs as a single app container plus PostgreSQL. Compose files are
+provided for a self-contained stack (`docker-compose.yml`) and for Coolify
+(`docker-compose.coolify.yml`); by default uploads go to a volume on the app
+container (`DRIVE_DISK=fs`). Point it at an existing MinIO/S3 bucket by setting
+`DRIVE_DISK=s3` and the `S3_*` variables.
 
 ## Prerequisites
 
-- A reachable PostgreSQL database (e.g. `postgres:16`).
-- A MinIO instance or any S3-compatible bucket for screenshots.
+- A reachable PostgreSQL database (e.g. `postgres:16`) — included in both
+  compose files.
+- Optional: a MinIO instance or any S3-compatible bucket for screenshots.
 - A host to run the container (Coolify, Fly.io, a VPS, …) and a reverse proxy
   with TLS for production.
 
@@ -32,27 +35,38 @@ See `.env.example` for the full list.
 
 ## Build & run (Docker)
 
+Full stack — app, Postgres and Mailpit (SMTP catcher):
+
+```bash
+APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+```
+
+App-only image, pointed at your own Postgres/S3:
+
 ```bash
 docker build -t trackboard .
 docker run -p 3333:3333 --env-file .env trackboard
 ```
 
-The image runs `pnpm build` at build time and serves `node ./bin/server.js` in
-production. Run migrations once on first boot:
+The image runs migrations on boot (`migration:run --force`). To migrate
+manually instead:
 
 ```bash
-docker exec -it <container> node ace migration:run
+docker exec -it <container> node build/ace.js migration:run --force
 ```
 
 ## Deploy with Coolify
 
-1. Create a new **Dockerfile** service in Coolify pointing at this repo.
-2. Set the environment variables above in the Coolify UI (no extra containers).
-3. Expose port `3333` and put it behind your TLS-terminating proxy / Coolify
-   domain.
-4. After the first deploy, run migrations from the container shell:
-   `node ace migration:run`.
-5. Generate `APP_KEY` once and store it as a persistent env var.
+1. Create a **Docker Compose** resource pointing at this repo, Base Directory
+   `/`, Compose file `docker-compose.coolify.yml`.
+2. Assign a domain to the `app` service — Coolify generates
+   `SERVICE_URL_APP_3333`, `SERVICE_REALBASE64_32_APPKEY` (used as `APP_KEY`) and
+   `SERVICE_PASSWORD_64_DB` automatically.
+3. Set the `SMTP_*` variables in the UI for real email delivery, and
+   `MAIL_FROM_ADDRESS` for the sender.
+4. Deploy. Migrations run on container start.
+5. To migrate by hand:
+   `docker exec -it <container> node build/ace.js migration:run --force`.
 
 ## Reverse proxy / TLS
 

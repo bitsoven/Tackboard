@@ -1,0 +1,101 @@
+# Trackboard — full stack (app + Postgres + Mailpit)
+#
+#   APP_KEY="$(openssl rand -base64 32)" docker compose up -d --build
+#   docker compose exec app node build/ace.js db:seed   # optional demo data
+#
+# Then open http://localhost:3333 (Mailpit UI: http://localhost:8025).
+# Images, uploads and the database live in named volumes, so `down` keeps data;
+# use `down -v` to wipe everything.
+#
+# Note: NODE_ENV=production makes session cookies Secure. Browsers treat
+# http://localhost as a secure context, so this works locally — but accessing
+# the app via a plain-HTTP LAN IP will drop the session. Use TLS in that case.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: trackboard:local
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3333}:3333"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3333
+      TZ: ${TZ:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_KEY: "${APP_KEY:?Generate one with: openssl rand -base64 32}"
+      APP_URL: ${APP_URL:-http://localhost:3333}
+      SESSION_DRIVER: cookie
+      DB_CONNECTION: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-trackboard}
+      DB_PASSWORD: ${DB_PASSWORD:-trackboard}
+      DB_DATABASE: ${DB_DATABASE:-trackboard}
+      DRIVE_DISK: ${DRIVE_DISK:-fs}
+      # S3 / MinIO instead of local disk:
+      # DRIVE_DISK: s3
+      # S3_ENDPOINT: ${S3_ENDPOINT}
+      # S3_REGION: ${S3_REGION:-us-east-1}
+      # S3_BUCKET: ${S3_BUCKET:-trackboard}
+      # S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
+      # S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+      # S3_FORCE_PATH_STYLE: true
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@trackboard.local}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Trackboard}
+      REPLY_TO_DOMAIN: ${REPLY_TO_DOMAIN:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    volumes:
+      - app-storage:/app/storage
+      - app-tmp:/app/build/tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3333/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-trackboard}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-trackboard}
+      POSTGRES_DB: ${DB_DATABASE:-trackboard}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-trackboard} -d ${DB_DATABASE:-trackboard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+volumes:
+  app-storage:
+  app-tmp:
+  db-data:
