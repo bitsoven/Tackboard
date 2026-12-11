@@ -80,9 +80,9 @@ See `.env.example` for full list: `PORT`, `HOST`, `APP_KEY`, `APP_URL`, `SESSION
 
 ## Docker / Coolify
 
-Images are built by GitHub Actions and published to
-`ghcr.io/bitsoven/tackboard:latest`. Publishing a GitHub release pushes both
-`:latest` and the release tag (e.g. `:v1.2.3` — pin deployments with the tag).
+Every push to `main` cuts a patch release (`vX.Y.Z`), publishes the GitHub
+release, and pushes the image as `:vX.Y.Z` plus `:latest` — pin deployments with
+the version tag.
 
 ### Full stack (app + Postgres + Mailpit)
 
