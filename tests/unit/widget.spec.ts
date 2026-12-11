@@ -353,6 +353,9 @@ test.group('Widget | high-fidelity capture', () => {
     assert.equal(opts.pixelRatio, 2)
     assert.equal(opts.width, 2500)
     assert.equal(opts.height, 4000)
+    // Must be a string, never undefined: undefined makes html-to-image fetch the
+    // host page stylesheets, which a strict connect-src blocks (no screenshot).
+    assert.equal(opts.fontEmbedCSS, '')
 
     opts = mod.getHtmlToImageOptions('visible')
     assert.equal(opts.width, 1280)

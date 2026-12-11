@@ -16,7 +16,11 @@ export function __resetToPngMock(): void {
 
 export function getHtmlToImageOptions(mode: CaptureMode): Record<string, unknown> {
   const scale = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
-  const fontEmbedCSS = collectSafeFontCss()
+  // Must never be undefined: when it is, html-to-image fetches every stylesheet
+  // on the host page (e.g. Google Fonts) to inline @font-face rules. A host CSP
+  // with a restricted `connect-src` blocks that fetch and the whole capture
+  // fails, leaving the report without a screenshot.
+  const fontEmbedCSS = collectSafeFontCss() ?? ''
   const common = {
     cacheBust: true,
     pixelRatio: scale,
@@ -327,6 +331,7 @@ export async function captureScreenshot(
  * still sent.
  */
 const SCREENSHOT_TIMEOUT_MS = 6500
+const IMAGE_PROXY_TIMEOUT_MS = 1500
 
 async function captureInternal(
   apiBase: string,
@@ -355,7 +360,13 @@ async function captureInternal(
       // ignore
     }
 
-    await preprocessForCapture(apiBase)
+    // Bounded: decoding every cross-origin image can eat the whole capture
+    // budget, which would end with no screenshot at all.
+    await Promise.race([
+      preprocessForCapture(apiBase),
+      new Promise<void>((resolve) => setTimeout(resolve, IMAGE_PROXY_TIMEOUT_MS)),
+    ])
+
     const node =
       mode === 'element' && target ? target : (document.documentElement as unknown as HTMLElement)
     const actualMode: CaptureMode = mode === 'element' && !target ? 'fullpage' : mode

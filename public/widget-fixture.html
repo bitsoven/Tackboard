@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Trackboard Widget Fixture</title>
+    <!-- Cross-origin stylesheet without CORS headers, like Google Fonts on a real
+         site: its cssRules are unreadable, so the widget must not try to fetch it
+         while embedding fonts (blocked connect-src would kill the capture). -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap"
+    />
   </head>
   <body>
     <h1>Demo page with cross-origin assets</h1>

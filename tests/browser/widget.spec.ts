@@ -45,6 +45,11 @@ test.group('Widget | embeddable (browser)', (group) => {
 
     const page = await visit(`/widget-fixture.html?key=${rawKey}&shadow=open`)
 
+    // Emulate a host CSP that forbids reaching the font CDN. html-to-image used
+    // to fetch every stylesheet to inline @font-face rules, so the capture
+    // aborted and the report went out without a screenshot.
+    await page.route('https://fonts.googleapis.com/**', (route) => route.abort())
+
     let submitStatus: number | null = null
     page.on('response', (res) => {
       if (res.url().includes('/api/public/reports')) {
@@ -72,5 +77,10 @@ test.group('Widget | embeddable (browser)', (group) => {
 
     const reports = await Report.query()
     assert.isTrue(reports.length >= 1)
+    // The screenshot must still be attached even though the font CDN was blocked.
+    assert.isTrue(
+      !!reports[0].screenshotUrl,
+      'expected the report to include a screenshot despite the blocked font stylesheet'
+    )
   })
 })
