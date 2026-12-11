@@ -110,20 +110,16 @@ docker exec -it <container> node build/ace.js migration:run --force
 ### Coolify
 
 Use **Docker Compose** as the build strategy with `docker-compose.coolify.yml`
-(Base Directory `/`). Set two variables in Environment Variables — Coolify
-blocks the deploy until they exist:
+(Base Directory `/`), or paste the file into a new Docker Compose service.
 
-| Variable | Value |
-| --- | --- |
-| `APP_KEY` | `openssl rand -base64 32` |
-| `DB_PASSWORD` | any strong string (shared by app and db) |
+Nothing has to be filled in. The file follows the same conventions as Coolify's
+own templates, so Coolify generates the domain (`SERVICE_URL_APP_3333`, port
+3333), the app key (`SERVICE_BASE64_APPKEY`) and the Postgres credentials
+(`SERVICE_USER_POSTGRES` / `SERVICE_PASSWORD_POSTGRES`); `APP_URL` is derived
+from the generated domain.
 
-`APP_URL` needs no input: the compose declares `SERVICE_URL_APP_3333`, so Coolify
-generates a domain for the `app` service on port 3333 and that URL is used
-automatically (a custom domain added in Coolify → Domains is picked up too).
-Database name/user (`trackboard`), timezone and log level are fixed in the
-compose file; the only other empty rows are optional settings (`SMTP_*`,
-`REPLY_TO_DOMAIN`, `WEBHOOK_SECRET`) that mean "not configured".
+Optional: set `SMTP_*` and `MAIL_FROM_ADDRESS` to enable invite/verification
+email — leave them empty for none.
 
 ## Project Structure
 

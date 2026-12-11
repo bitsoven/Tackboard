@@ -1,86 +1,62 @@
-# Trackboard — Coolify (Docker Compose resource)
+# Trackboard — Coolify (paste into Docker Compose, or commit for a Compose resource)
 #
-# Coolify → + New → Docker Compose (Git repository), Base Directory `/`,
-# Compose file `/docker-compose.coolify.yml`.
+# Follows the same conventions as Coolify's own templates
+# (templates/compose/docmost.yaml, docuseal-with-postgres.yaml):
 #
-# The app image is built by GitHub Actions and pulled from
-# ghcr.io/bitsoven/tackboard:latest on every deploy.
+#   SERVICE_URL_APP_3333        Coolify generates a domain for `app`, port 3333
+#   SERVICE_BASE64_APPKEY       APP_KEY (random 32-byte base64 secret)
+#   SERVICE_USER_POSTGRES       Postgres user, shared by app + db
+#   SERVICE_PASSWORD_POSTGRES   Postgres password, shared by app + db
 #
-# Two values must be set in Environment Variables (Coolify blocks the deploy
-# until they are filled):
-#   APP_KEY      -> openssl rand -base64 32
-#   DB_PASSWORD  -> any strong string (used by both app and db)
-#
-# APP_URL is taken automatically from the domain Coolify generates for the
-# `app` service (SERVICE_URL_APP_3333, routed to port 3333); a custom domain
-# added in Coolify → Domains is picked up the same way.
-# Do NOT publish `ports:` here — Coolify's proxy reaches the container over the
-# resource network and terminates TLS.
-#
-# Uploads and the (optional) sqlite file live on named volumes inside the
-# Docker Compose resource, so they survive redeploys.
+# Nothing has to be filled in by hand. The only optional values are the SMTP
+# settings: leave them empty for no email, or set them to enable
+# invite/verification mail. Do NOT publish `ports:` — Coolify's proxy reaches
+# the container over the resource network and terminates TLS.
 
 services:
   app:
-    # Published by GitHub Actions. Uncomment `build` to build from source.
     image: ghcr.io/bitsoven/tackboard:latest
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
     pull_policy: always
     restart: unless-stopped
     expose:
       - "3333"
-    environment:
-      # Declaring this makes Coolify generate a domain for `app` on port 3333.
-      SERVICE_URL_APP_3333: /
-      NODE_ENV: production
-      HOST: 0.0.0.0
-      PORT: 3333
-      TZ: UTC
-      LOG_LEVEL: info
-      APP_KEY: ${APP_KEY:?}
-      APP_URL: ${SERVICE_URL_APP_3333}
-      SESSION_DRIVER: cookie
-      DB_CONNECTION: pg
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: trackboard
-      DB_PASSWORD: ${DB_PASSWORD:?}
-      DB_DATABASE: trackboard
-      DRIVE_DISK: ${DRIVE_DISK:-fs}
-      # S3 / MinIO instead of local disk:
-      # DRIVE_DISK: s3
-      # S3_ENDPOINT: ${S3_ENDPOINT}
-      # S3_REGION: ${S3_REGION:-us-east-1}
-      # S3_BUCKET: ${S3_BUCKET:-trackboard}
-      # S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID}
-      # S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
-      # S3_FORCE_PATH_STYLE: true
-      SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-reply@example.com}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Trackboard}
-      REPLY_TO_DOMAIN: ${REPLY_TO_DOMAIN:-}
-      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
-    volumes:
-      - app-storage:/app/storage
-      - app-tmp:/app/build/tmp
     depends_on:
       db:
         condition: service_healthy
-      volumes-init:
-        condition: service_completed_successfully
+    environment:
+      - SERVICE_URL_APP_3333
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=3333
+      - TZ=UTC
+      - LOG_LEVEL=info
+      - APP_KEY=$SERVICE_BASE64_APPKEY
+      - APP_URL=$SERVICE_URL_APP_3333
+      - SESSION_DRIVER=cookie
+      - DB_CONNECTION=pg
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=$SERVICE_USER_POSTGRES
+      - DB_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+      - DB_DATABASE=trackboard
+      - DRIVE_DISK=fs
+      - SMTP_HOST=${SMTP_HOST}
+      - SMTP_PORT=${SMTP_PORT}
+      - SMTP_USER=${SMTP_USER}
+      - SMTP_PASSWORD=${SMTP_PASSWORD}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}
+      - MAIL_FROM_NAME=${MAIL_FROM_NAME}
+      - REPLY_TO_DOMAIN=${REPLY_TO_DOMAIN}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET}
+    volumes:
+      - app-storage:/app/storage
+      - app-tmp:/app/build/tmp
     healthcheck:
       test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:3333/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))",
-        ]
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3333/').then((r) => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"
       interval: 30s
       timeout: 5s
       retries: 3
@@ -90,27 +66,18 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: trackboard
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
-      POSTGRES_DB: trackboard
+      - POSTGRES_USER=$SERVICE_USER_POSTGRES
+      - POSTGRES_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+      - POSTGRES_DB=trackboard
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U trackboard -d trackboard"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  # The app runs as uid 100 (appuser). A fresh named volume is root-owned, so
-  # hand it to that user once before the app mounts it.
-  # (One-shot service: it exits 0, so it is not part of the health signal.)
-  volumes-init:
-    image: alpine:3.20
-    restart: "no"
-    command: ["chown", "-R", "100:101", "/data/storage", "/data/tmp"]
-    volumes:
-      - app-storage:/data/storage
-      - app-tmp:/data/tmp
+      test:
+        - CMD-SHELL
+        - "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+      interval: 5s
+      timeout: 10s
+      retries: 20
 
 volumes:
   app-storage:
