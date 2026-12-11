@@ -79,6 +79,11 @@ docker exec -it <container> node build/ace.js migration:run --force
 6. To migrate by hand:
    `docker exec -it <container> node build/ace.js migration:run --force`.
 
+> Coolify keeps the environment variables it created earlier, even after the
+> compose file stops referencing them. If a variable lingers as empty in the UI
+> after updating this file, delete it there — it is not coming from the compose
+> file. Variables still referenced there (e.g. `SMTP_*`) reappear by design.
+
 ## Reverse proxy / TLS
 
 Terminate TLS at your proxy and forward `X-Forwarded-*` headers. Set `APP_URL`
