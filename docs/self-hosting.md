@@ -64,8 +64,10 @@ docker exec -it <container> node build/ace.js migration:run --force
    `/`, Compose file `docker-compose.coolify.yml`. It pulls the published
    image (`pull_policy: always`).
 2. Assign a domain to the `app` service — Coolify generates
-   `SERVICE_URL_APP_3333`, `SERVICE_REALBASE64_32_APPKEY` (used as `APP_KEY`) and
-   `SERVICE_PASSWORD_64_DB` automatically.
+   `SERVICE_URL_APP_3333`, `SERVICE_REALBASE64_APPKEY` (used as `APP_KEY`) and
+   `SERVICE_PASSWORD_DB` automatically. If your Coolify version leaves them
+   empty, set `APP_KEY` and `DB_PASSWORD` manually in Environment Variables;
+   they override the generated values.
 3. Set the `SMTP_*` variables in the UI for real email delivery, and
    `MAIL_FROM_ADDRESS` for the sender.
 4. Deploy. Migrations run on container start.

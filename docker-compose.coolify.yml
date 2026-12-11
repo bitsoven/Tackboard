@@ -7,9 +7,14 @@
 # ghcr.io/bitsoven/tackboard:latest on every deploy.
 #
 # What Coolify fills in for you (do not set these by hand):
-#   SERVICE_URL_APP_3333     public HTTPS URL, routed to port 3333
-#   SERVICE_REALBASE64_32_APPKEY  APP_KEY (base64 of 32 random bytes)
-#   SERVICE_PASSWORD_64_DB   Postgres password, shared by app + db
+#   SERVICE_URL_APP_3333       public HTTPS URL, routed to port 3333
+#   SERVICE_REALBASE64_APPKEY  APP_KEY (base64 of 32 random bytes)
+#   SERVICE_PASSWORD_DB        Postgres password, shared by app + db
+#
+# Older Coolify releases do not generate values for Git-based compose stacks and
+# leave them empty. If that happens, nothing is broken: set APP_KEY (generate
+# with `openssl rand -base64 32`) and DB_PASSWORD in Environment Variables —
+# both override the generated values below.
 #
 # Everything else is a normal editable variable with a safe default, so the
 # stack deploys with just a domain. Do NOT publish `ports:` here — Coolify's
@@ -36,14 +41,14 @@ services:
       PORT: 3333
       TZ: ${TZ:-UTC}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      APP_KEY: ${SERVICE_REALBASE64_32_APPKEY}
+      APP_KEY: ${APP_KEY:-${SERVICE_REALBASE64_APPKEY}}
       APP_URL: ${APP_URL:-${SERVICE_URL_APP_3333}}
       SESSION_DRIVER: cookie
       DB_CONNECTION: pg
       DB_HOST: db
       DB_PORT: 5432
       DB_USER: ${DB_USER:-trackboard}
-      DB_PASSWORD: ${SERVICE_PASSWORD_64_DB}
+      DB_PASSWORD: ${DB_PASSWORD:-${SERVICE_PASSWORD_DB}}
       DB_DATABASE: ${DB_DATABASE:-trackboard}
       DRIVE_DISK: ${DRIVE_DISK:-fs}
       # S3 / MinIO instead of local disk:
@@ -88,7 +93,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-trackboard}
-      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_64_DB}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-${SERVICE_PASSWORD_DB}}
       POSTGRES_DB: ${DB_DATABASE:-trackboard}
     volumes:
       - db-data:/var/lib/postgresql/data
