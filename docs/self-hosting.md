@@ -66,9 +66,10 @@ docker exec -it <container> node build/ace.js migration:run --force
 2. Set the required variables in Environment Variables (Coolify blocks the
    deploy while they are empty):
    - `APP_KEY` — `openssl rand -base64 32`
-   - `APP_URL` — your public URL, e.g. `https://bugs.example.com`
    - `DB_PASSWORD` — any strong string (used by both `app` and `db`)
-3. Add a domain for the `app` service on port `3333`.
+3. `APP_URL` needs no input: declaring `SERVICE_URL_APP_3333` makes Coolify
+   generate a domain for `app` on port `3333`, and that URL is used
+   automatically. Add a custom domain in Coolify → Domains if you prefer one.
 4. Set the `SMTP_*` variables in the UI for real email delivery, and
    `MAIL_FROM_ADDRESS` for the sender.
 5. Deploy. Migrations run on container start.
