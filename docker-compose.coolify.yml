@@ -31,7 +31,7 @@ services:
       - TZ=UTC
       - LOG_LEVEL=info
       - APP_KEY=$SERVICE_BASE64_APPKEY
-      - APP_URL=$SERVICE_URL_APP_3333
+      - APP_URL=$SERVICE_URL_APP
       - SESSION_DRIVER=cookie
       - DB_CONNECTION=pg
       - DB_HOST=db

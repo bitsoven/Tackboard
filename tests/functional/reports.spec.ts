@@ -371,4 +371,43 @@ test.group('Reports', (group) => {
     // ScreenshotUrl should be stored (either MinIO url or data URL fallback)
     assert.isTrue(!!res.body().data.screenshotUrl)
   })
+
+  test('report ingest accepts long page URLs and inline screenshots', async ({
+    client,
+    assert,
+  }) => {
+    const user = await User.create({
+      email: 'long@example.com',
+      password: 'password123',
+      fullName: 'Long',
+      role: 'admin',
+    })
+    const project = await Project.create({
+      name: 'Long Project',
+      slug: 'long-project',
+      ownerId: user.id,
+    })
+    const { rawKey } = await ApiKey.generate(project.id, 'long')
+    await AllowedOrigin.create({ projectId: project.id, origin: 'http://localhost:3000' })
+    await ReportTemplate.create({ projectId: project.id, name: 'Tmpl', isDefault: true })
+
+    // Both values overflow a varchar(255) and used to fail the insert on Postgres.
+    const pageUrl = `https://example.com/${'segment/'.repeat(60)}?q=${'x'.repeat(80)}`
+    const screenshotUrl = `data:image/png;base64,${'A'.repeat(600)}`
+
+    const res = await client
+      .post('/api/public/reports?key=' + rawKey)
+      .header('Origin', 'http://localhost:3000')
+      .json({
+        title: 'Long values',
+        reporterEmail: 'user@example.com',
+        pageUrl,
+        screenshotUrl,
+        fieldValues: {},
+      })
+
+    res.assertStatus(201)
+    assert.equal(res.body().data.pageUrl, pageUrl)
+    assert.equal(res.body().data.screenshotUrl, screenshotUrl)
+  })
 })

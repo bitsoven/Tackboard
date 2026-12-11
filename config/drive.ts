@@ -17,6 +17,10 @@ const driveConfig = defineConfig({
       location: 'storage/uploads',
       visibility: 'private',
       appUrl: env.get('APP_URL') || 'http://localhost:3333',
+      // Serve stored screenshots back to the browser. Private disks require a
+      // signed URL, which `disk.getUrl()` generates.
+      serveFiles: true,
+      routeBasePath: '/uploads',
     }),
 
     // S3-compatible (MinIO) — used in production/home-lab

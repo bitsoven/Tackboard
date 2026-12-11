@@ -230,9 +230,11 @@ export default class ReportService {
    */
   private async uploadScreenshot(buffer: Buffer, key: string): Promise<string | null> {
     const upload = (async () => {
-      const disk = drive.use('s3')
+      const disk = drive.use()
       await disk.put(key, buffer, { contentType: 'image/png' })
-      return disk.getUrl(key)
+      // Disks are private by default, so the file is only reachable through a
+      // signed URL (the plain one is rejected with a 401).
+      return disk.getSignedUrl(key)
     })()
     return withTimeout(upload, SCREENSHOT_UPLOAD_TIMEOUT_MS)
   }
