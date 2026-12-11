@@ -37,17 +37,17 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3333
-      TZ: ${TZ:-UTC}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: UTC
+      LOG_LEVEL: info
       APP_KEY: ${APP_KEY:?Set APP_KEY (openssl rand -base64 32)}
       APP_URL: ${SERVICE_URL_APP_3333:-${COOLIFY_URL:-http://localhost:3333}}
       SESSION_DRIVER: cookie
       DB_CONNECTION: pg
       DB_HOST: db
       DB_PORT: 5432
-      DB_USER: ${DB_USER:-trackboard}
+      DB_USER: trackboard
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD to a strong value}
-      DB_DATABASE: ${DB_DATABASE:-trackboard}
+      DB_DATABASE: trackboard
       DRIVE_DISK: ${DRIVE_DISK:-fs}
       # S3 / MinIO instead of local disk:
       # DRIVE_DISK: s3
@@ -90,13 +90,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${DB_USER:-trackboard}
+      POSTGRES_USER: trackboard
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD to a strong value}
-      POSTGRES_DB: ${DB_DATABASE:-trackboard}
+      POSTGRES_DB: trackboard
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-trackboard} -d ${DB_DATABASE:-trackboard}"]
+      test: ["CMD-SHELL", "pg_isready -U trackboard -d trackboard"]
       interval: 10s
       timeout: 5s
       retries: 5

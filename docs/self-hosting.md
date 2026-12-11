@@ -70,6 +70,9 @@ docker exec -it <container> node build/ace.js migration:run --force
 3. `APP_URL` needs no input: declaring `SERVICE_URL_APP_3333` makes Coolify
    generate a domain for `app` on port `3333`, and that URL is used
    automatically. Add a custom domain in Coolify → Domains if you prefer one.
+   The DB name/user (`trackboard`), timezone and log level are fixed in the
+   compose file; any other empty variable (`SMTP_*`, `REPLY_TO_DOMAIN`,
+   `WEBHOOK_SECRET`) simply means "not configured".
 4. Set the `SMTP_*` variables in the UI for real email delivery, and
    `MAIL_FROM_ADDRESS` for the sender.
 5. Deploy. Migrations run on container start.

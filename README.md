@@ -121,8 +121,9 @@ blocks the deploy until they exist:
 `APP_URL` needs no input: the compose declares `SERVICE_URL_APP_3333`, so Coolify
 generates a domain for the `app` service on port 3333 and that URL is used
 automatically (a custom domain added in Coolify → Domains is picked up too).
-Everything else has a default (`DB_USER`/`DB_DATABASE` = `trackboard`,
-`LOG_LEVEL` = `info`); set `SMTP_*` in the UI if you want real email delivery.
+Database name/user (`trackboard`), timezone and log level are fixed in the
+compose file; the only other empty rows are optional settings (`SMTP_*`,
+`REPLY_TO_DOMAIN`, `WEBHOOK_SECRET`) that mean "not configured".
 
 ## Project Structure
 
