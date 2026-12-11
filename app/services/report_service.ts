@@ -501,7 +501,7 @@ export default class ReportService {
     filename: string
   ): Promise<{ url: string; key: string }> {
     const key = `screenshots/${projectId}/${randomUUID()}-${filename}`
-    const disk = drive.use('s3')
+    const disk = drive.use()
     // For MinIO, getSignedUrl may not be available via drive, fallback to putUrl
     try {
       // @ts-ignore - drive may have getSignedUrl

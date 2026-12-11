@@ -1,5 +1,7 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
+import drive from '@adonisjs/drive/services/main'
+import { randomUUID } from 'node:crypto'
 import User from '#models/user'
 import Project from '#models/project'
 import ApiKey from '#models/api_key'
@@ -409,5 +411,45 @@ test.group('Reports', (group) => {
     res.assertStatus(201)
     assert.equal(res.body().data.pageUrl, pageUrl)
     assert.equal(res.body().data.screenshotUrl, screenshotUrl)
+  })
+})
+
+test.group('Report screenshot download', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('serves a screenshot stored on the configured disk', async ({ client, assert }) => {
+    const user = await User.create({
+      email: 'shot-owner@example.com',
+      password: 'password123',
+      fullName: 'Shot Owner',
+      role: 'admin',
+    })
+    const project = await Project.create({
+      name: 'Shot Project',
+      slug: 'shot-project',
+      ownerId: user.id,
+    })
+
+    // Store a file on the configured disk (fs in tests) and point the report at it.
+    const disk = drive.use()
+    const key = `screenshots/${project.id}/${randomUUID()}.png`
+    await disk.put(key, Buffer.from('89504e470d0a1a0a', 'hex'), { contentType: 'image/png' })
+    const storedUrl = await disk.getSignedUrl(key)
+
+    const report = await Report.create({
+      id: randomUUID(),
+      projectId: project.id,
+      title: 'Has a screenshot',
+      screenshotUrl: storedUrl,
+    })
+
+    const res = await client.get(`/reports/${report.id}/screenshot`).loginAs(user)
+    // Redirects to a freshly signed disk URL, which then serves the bytes. A
+    // hard-coded S3 disk used to sign the key on MinIO/AWS instead, so the
+    // download died with NoSuchKey while the file sat on the local disk.
+    res.assertStatus(200)
+    assert.include(String(res.header('content-type')), 'image/png')
+
+    await disk.delete(key)
   })
 })

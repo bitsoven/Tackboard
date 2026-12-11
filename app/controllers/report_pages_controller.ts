@@ -288,8 +288,8 @@ export default class ReportPagesController {
 
   /**
    * Serve a report's screenshot through the app so it loads regardless of the
-   * storage bucket's visibility. Inline data URLs are streamed directly; S3
-   * object URLs are redirected to a freshly-issued presigned URL.
+   * storage bucket's visibility. Inline data URLs are streamed directly; disk
+   * URLs are redirected to a freshly-issued signed URL.
    */
   async screenshot({ params, auth, response }: HttpContext) {
     const user = auth.user!
@@ -309,13 +309,15 @@ export default class ReportPagesController {
       return response.send(Buffer.from(dataMatch[2], 'base64'))
     }
 
-    // S3 object URL — derive the key and issue a short-lived presigned URL.
+    // Stored on a disk — derive the key and issue a short-lived signed URL.
     try {
       const path = new URL(url).pathname
       const keyMatch = path.match(/\/screenshots\/.+/)
       if (!keyMatch) return response.notFound()
       const key = keyMatch[0].replace(/^\//, '')
-      const disk = drive.use('s3')
+      // Use the configured disk (DRIVE_DISK), never a hard-coded one: signing a
+      // key against S3 while the file lives on the local disk yields NoSuchKey.
+      const disk = drive.use()
       const signed = await disk.getSignedUrl(key, { expiresIn: '1h' })
       return response.redirect(signed)
     } catch {
