@@ -34,9 +34,15 @@ Content-Security-Policy:
 
 ## Notes
 
-- The host must also be added to the project's **allowed origins** in
-  Trackboard (the origin-check middleware rejects anything else). See
-  [embedding.md](./embedding.md).
+- The origin check is **opt-in per project**: a project with no allowed origins
+  accepts every host. As soon as one origin is configured, only those hosts pass
+  (the middleware also accepts a matching `Referer`). New projects therefore work
+  out of the box.
+- The allow-listed host must match the **exact** hostname the widget is served
+  from. A near-miss is the most common cause of a silently missing widget:
+  allowing `https://reports.example.com` while the script lives on
+  `https://report.example.com` blocks it (the console shows
+  "blocked a script (script-src-elem) at …").
 - If you serve the widget from a CDN in front of Trackboard, allow-list the
   CDN origin instead.
 - Prefer `script-src` over `'unsafe-inline'` — the widget ships as a single
