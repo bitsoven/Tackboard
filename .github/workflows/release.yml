@@ -1,0 +1,134 @@
+name: Release
+
+# Every commit to main becomes a release: bump the patch version, tag it,
+# publish the GitHub release, and push the image as :vX.Y.Z + :latest.
+# A manual `workflow_dispatch` only republishes :latest — it never releases.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+# Serialize per ref so two quick pushes cannot compute the same version.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # GHCR paths must be lowercase.
+      - name: Compute image name
+        id: image
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          name="ghcr.io/$(printf '%s' "$REPO" | tr '[:upper:]' '[:lower:]')"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Image: $name"
+
+      - name: Compute version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT" != "push" ]; then
+            echo "version=${RELEASE_TAG:-$REF_NAME}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Idempotent re-runs: HEAD may already carry a version tag.
+          current="$(git tag --points-at HEAD --list 'v[0-9]*' | head -n1)"
+          if [ -n "$current" ]; then
+            echo "version=$current" >> "$GITHUB_OUTPUT"
+            echo "HEAD already released as $current"
+            exit 0
+          fi
+
+          latest="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n1)"
+          if [ -z "$latest" ]; then
+            next="v1.0.0"
+          else
+            IFS=. read -r major minor patch <<< "${latest#v}"
+            next="v${major}.${minor}.$((patch + 1))"
+          fi
+          echo "version=$next" >> "$GITHUB_OUTPUT"
+          echo "Next version: $next (previous: ${latest:-none})"
+
+      - name: Collect tags
+        id: tags
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          VERSION: ${{ steps.version.outputs.version }}
+          EVENT: ${{ github.event_name }}
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+          ON_DEFAULT_BRANCH: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        run: |
+          publish_latest=false
+          tag_list=""
+
+          if [ "$EVENT" = "push" ]; then
+            tag_list="${IMAGE}:${VERSION}"
+            publish_latest=true
+          elif [ "$EVENT" = "release" ]; then
+            tag_list="${IMAGE}:${VERSION}"
+            if [ "$IS_PRERELEASE" != "true" ]; then
+              publish_latest=true
+            fi
+          elif [ "$ON_DEFAULT_BRANCH" = "true" ]; then
+            # Manual rebuild of the default branch: `latest` only.
+            publish_latest=true
+          else
+            tag_list="${IMAGE}:${VERSION}"
+          fi
+
+          if [ "$publish_latest" = "true" ]; then
+            tag_list="${tag_list:+${tag_list},}${IMAGE}:latest"
+          fi
+          tag_list="$(printf '%s' "$tag_list" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)"
+          echo "list=${tag_list}" >> "$GITHUB_OUTPUT"
+          echo "Publishing: ${tag_list}"
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tags.outputs.list }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Release only after the image push succeeded, so a broken build never
+      # leaves a release without an image.
+      - name: Publish release
+        if: github.event_name == 'push'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+            echo "Tag ${VERSION} already exists — nothing to release."
+            exit 0
+          fi
+          git tag -a "${VERSION}" -m "${VERSION}"
+          git push origin "${VERSION}"
+          gh release create "${VERSION}" --title "${VERSION}" --generate-notes --latest
