@@ -470,3 +470,30 @@ test.group('Widget | high-fidelity capture', () => {
     ;(global as any).window = origWindow
   })
 })
+
+test.group('Widget | diagnostics formatting', () => {
+  test('formats a CSP violation with directive and blocked URI', async ({ assert }) => {
+    const mod = await import('../../src/widget/errors.js')
+    assert.equal(
+      mod.formatCspViolation({
+        violatedDirective: "script-src 'self'",
+        blockedURI: 'https://cdn.example.com/a.js',
+      }),
+      "[csp] blocked script-src 'self' (https://cdn.example.com/a.js)"
+    )
+    // Firefox reports an empty blockedURI for some violations.
+    assert.equal(
+      mod.formatCspViolation({ violatedDirective: "style-src 'self'", blockedURI: '' }),
+      "[csp] blocked style-src 'self'"
+    )
+  })
+
+  test('formats a failed resource load', async ({ assert }) => {
+    const mod = await import('../../src/widget/errors.js')
+    assert.equal(
+      mod.formatResourceError('SCRIPT', 'https://cdn.example.com/missing.js'),
+      'Failed to load <script> https://cdn.example.com/missing.js'
+    )
+    assert.equal(mod.formatResourceError('IMG', ''), 'Failed to load <img> ')
+  })
+})

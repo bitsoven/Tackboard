@@ -16,6 +16,26 @@ function toText(value: unknown): string {
 }
 
 /**
+ * Human-readable line for a CSP violation. Pure so it can be unit-tested.
+ */
+export function formatCspViolation(event: {
+  violatedDirective?: string | null
+  blockedURI?: string | null
+}): string {
+  const directive = event.violatedDirective || 'content-security-policy'
+  const target = event.blockedURI ? ` (${event.blockedURI})` : ''
+  return `[csp] blocked ${directive}${target}`
+}
+
+/**
+ * Human-readable line for a resource (script/img/link) that failed to load.
+ * Pure so it can be unit-tested.
+ */
+export function formatResourceError(tagName: string, url: string): string {
+  return `Failed to load <${tagName.toLowerCase()}> ${url}`
+}
+
+/**
  * Pure helper: derive the URL + method from a fetch() target. Extracted so it
  * can be unit-tested without a DOM.
  */
@@ -57,12 +77,37 @@ export function startErrorCapture(): ErrorCollector {
     originalConsoleError.apply(console, args as [])
   }
 
-  const onWindowError = (event: ErrorEvent) => {
+  // Resource failures (script/img/link/style) do not bubble; the capture phase
+  // is the only way to see them. Script errors still arrive here as ErrorEvent.
+  const onWindowError = (event: Event) => {
+    const target =
+      typeof Element !== 'undefined' && event.target instanceof Element ? event.target : null
+    if (target) {
+      const element = target as unknown as { src?: string; href?: string }
+      errors.push({
+        kind: 'network',
+        message: formatResourceError(target.tagName, element.src || element.href || ''),
+        timestamp: Date.now(),
+      })
+      return
+    }
+    const errorEvent = event as ErrorEvent
     errors.push({
       kind: 'window',
-      message: event.message,
+      message: errorEvent.message,
       timestamp: Date.now(),
-      detail: event.filename ? `${event.filename}:${event.lineno}` : undefined,
+      detail: errorEvent.filename ? `${errorEvent.filename}:${errorEvent.lineno}` : undefined,
+    })
+  }
+
+  // A blocked stylesheet/font/frame never reaches the JS error hooks above; CSP
+  // reports it only through this event.
+  const onSecurityPolicyViolation = (event: SecurityPolicyViolationEvent) => {
+    errors.push({
+      kind: 'console',
+      message: formatCspViolation(event),
+      timestamp: Date.now(),
+      detail: event.sourceFile ? `${event.sourceFile}:${event.lineNumber}` : undefined,
     })
   }
 
@@ -129,8 +174,9 @@ export function startErrorCapture(): ErrorCollector {
   console.error = consoleErrorProxy as typeof console.error
   window.fetch = fetchProxy as typeof window.fetch
   XMLHttpRequest.prototype.open = xhrProxy
-  window.addEventListener('error', onWindowError)
+  window.addEventListener('error', onWindowError, true)
   window.addEventListener('unhandledrejection', onUnhandledRejection)
+  window.addEventListener('securitypolicyviolation', onSecurityPolicyViolation)
 
   return {
     getErrors() {
@@ -140,8 +186,9 @@ export function startErrorCapture(): ErrorCollector {
       console.error = originalConsoleError
       window.fetch = originalFetch
       XMLHttpRequest.prototype.open = originalOpen
-      window.removeEventListener('error', onWindowError)
+      window.removeEventListener('error', onWindowError, true)
       window.removeEventListener('unhandledrejection', onUnhandledRejection)
+      window.removeEventListener('securitypolicyviolation', onSecurityPolicyViolation)
     },
   }
 }
