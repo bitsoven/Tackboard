@@ -319,6 +319,9 @@ export default class ReportPagesController {
       // key against S3 while the file lives on the local disk yields NoSuchKey.
       const disk = drive.use()
       const signed = await disk.getSignedUrl(key, { expiresIn: '1h' })
+      // Never hand the browser a non-http target (a misconfigured APP_URL can
+      // yield file:// links, which browsers refuse to load).
+      if (!/^https?:\/\//i.test(signed)) return response.notFound()
       return response.redirect(signed)
     } catch {
       return response.notFound()

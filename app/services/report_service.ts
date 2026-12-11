@@ -90,6 +90,16 @@ export default class ReportService {
     const consoleErrors = (topLevel as any).consoleErrors
     const networkErrors = (topLevel as any).networkErrors
     let screenshotUrl = (topLevel as any).screenshotUrl as string | null | undefined
+    // Only inline images or real http(s) URLs are usable. Anything else (a
+    // file:/// path, a blob:, a bare filesystem path) would be rendered as a
+    // broken or blocked resource on the report page.
+    if (
+      typeof screenshotUrl === 'string' &&
+      !/^data:image\//i.test(screenshotUrl) &&
+      !/^https?:\/\//i.test(screenshotUrl)
+    ) {
+      screenshotUrl = null
+    }
     const templateId = (topLevel as any).templateId as number | undefined
     const fieldValues = (topLevel as any).fieldValues as Record<string, unknown> | undefined
 

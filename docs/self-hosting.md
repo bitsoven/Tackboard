@@ -6,6 +6,46 @@ provided for a self-contained stack (`docker-compose.yml`) and for Coolify
 container (`DRIVE_DISK=fs`). Point it at an existing MinIO/S3 bucket by setting
 `DRIVE_DISK=s3` and the `S3_*` variables.
 
+## Storage: local disk or S3
+
+`DRIVE_DISK` picks where screenshots go:
+
+- `fs` (default) — files live in `storage/uploads` inside the container. Mount a
+  volume (both compose files do) or they vanish on redeploy.
+- `s3` — files go to a bucket. Screenshots are served through signed URLs, so the
+  bucket can stay private.
+
+### Cloudflare R2
+
+R2 speaks the S3 API with three specifics:
+
+```dotenv
+DRIVE_DISK=s3
+S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+S3_REGION=auto                     # NOT a real region — R2 requires "auto"
+S3_BUCKET=trackboard               # must already exist
+S3_ACCESS_KEY_ID=<r2 access key>
+S3_SECRET_ACCESS_KEY=<r2 secret>
+S3_FORCE_PATH_STYLE=true           # R2 needs path-style addressing
+```
+
+The endpoint may be given without `https://`; the app adds the scheme
+(`S3_USE_SSL`). ACL headers are not sent to custom endpoints because R2/MinIO
+reject them — private access is enforced by signed URLs.
+
+### MinIO
+
+```dotenv
+DRIVE_DISK=s3
+S3_ENDPOINT=http://minio:9000
+S3_REGION=us-east-1
+S3_BUCKET=trackboard
+S3_FORCE_PATH_STYLE=true
+```
+
+Screenshots uploaded while `DRIVE_DISK=fs` stay on the disk; switching to `s3`
+only affects new uploads, so old reports keep pointing at the old location.
+
 ## Prerequisites
 
 - A reachable PostgreSQL database (e.g. `postgres:16`) — included in both

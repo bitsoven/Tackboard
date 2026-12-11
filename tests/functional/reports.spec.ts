@@ -453,3 +453,36 @@ test.group('Report screenshot download', (group) => {
     await disk.delete(key)
   })
 })
+
+test.group('Report ingest | screenshot URL sanitation', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('drops a screenshot URL that is not http(s) or a data image', async ({ client, assert }) => {
+    const user = await User.create({
+      email: 'sanitize@example.com',
+      password: 'password123',
+      fullName: 'Sanitize',
+      role: 'admin',
+    })
+    const project = await Project.create({
+      name: 'Sanitize Project',
+      slug: 'sanitize-project',
+      ownerId: user.id,
+    })
+    const { rawKey } = await ApiKey.generate(project.id, 'sanitize')
+    await ReportTemplate.create({ projectId: project.id, name: 'Tmpl', isDefault: true })
+
+    const res = await client
+      .post('/api/public/reports?key=' + rawKey)
+      .header('Origin', 'http://localhost:3000')
+      .json({
+        title: 'Bad screenshot',
+        reporterEmail: 'user@example.com',
+        screenshotUrl: 'file:///etc/passwd',
+        fieldValues: {},
+      })
+
+    res.assertStatus(201)
+    assert.isNull(res.body().data.screenshotUrl)
+  })
+})
