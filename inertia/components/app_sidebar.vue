@@ -17,6 +17,16 @@ import BrandMark from '~/components/brand_mark.vue'
 const page = usePage<any>()
 
 const firstProject = computed(() => (page.props.projects ?? [])[0] ?? null)
+const path = computed(() => page.url.split('?')[0])
+// "Projects" covers everything under /projects except the pages that own their
+// own nav entry (Integrations, Team), so only one item is ever highlighted.
+const onProjects = computed(
+  () =>
+    path.value.startsWith('/projects') &&
+    !path.value.includes('/integrations') &&
+    !path.value.includes('/team')
+)
+const onTeam = computed(() => path.value.includes('/team'))
 
 const items = computed(() => {
   const pid = firstProject.value?.id ?? null
@@ -26,7 +36,7 @@ const items = computed(() => {
       label: 'Projects',
       icon: FolderKanban,
       href: '/projects',
-      active: page.url.startsWith('/projects') && !page.url.includes('/settings'),
+      active: onProjects.value,
     },
     {
       label: 'All Reports',
@@ -44,13 +54,13 @@ const items = computed(() => {
       label: 'Team',
       icon: Users,
       href: pid ? `/projects/${pid}/team` : '/settings/team',
-      active: page.url.includes('/team'),
+      active: onTeam.value,
     },
     {
       label: 'Settings',
       icon: Settings,
       href: '/settings',
-      active: page.url.startsWith('/settings'),
+      active: path.value.startsWith('/settings') && !onTeam.value,
     },
   ]
 })
