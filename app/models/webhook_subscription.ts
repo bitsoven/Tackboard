@@ -2,6 +2,7 @@ import { WebhookSubscriptionSchema } from '#database/schema'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import { belongsTo, column } from '@adonisjs/lucid/orm'
 import Project from '#models/project'
+import ReportTemplate from '#models/report_template'
 
 /**
  * The `events` column is stored as JSON. The generated schema declares it as a
@@ -32,6 +33,11 @@ export default class WebhookSubscription extends WebhookSubscriptionSchema {
     foreignKey: 'projectId',
   })
   declare project: BelongsTo<typeof Project>
+
+  @belongsTo(() => ReportTemplate, {
+    foreignKey: 'templateId',
+  })
+  declare template: BelongsTo<typeof ReportTemplate>
 
   @column({ prepare: jsonPrepare, consume: jsonConsume })
   declare events: any

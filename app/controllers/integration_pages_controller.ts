@@ -4,6 +4,7 @@ import Project from '#models/project'
 import TeamService from '#services/team_service'
 import ApiKeyService from '#services/api_key_service'
 import WebhookService, { buildSampleWebhookPayload } from '#services/webhook_service'
+import ReportTemplateService from '#services/report_template_service'
 import ApiKeyTransformer from '#transformers/api_key_transformer'
 import WebhookTransformer from '#transformers/webhook_transformer'
 
@@ -20,6 +21,8 @@ async function findProjectOrFail(param: string | number): Promise<Project> {
 
 @inject()
 export default class IntegrationPagesController {
+  constructor(protected templateService: ReportTemplateService) {}
+
   async index({ inertia, params, auth, session }: HttpContext) {
     const user = auth.user!
     const project = await findProjectOrFail(params.projectId)
@@ -29,6 +32,7 @@ export default class IntegrationPagesController {
 
     const apiKeys = await ApiKeyService.listForProject(project.id)
     const webhooks = await WebhookService.listForProject(project.id)
+    const templates = await this.templateService.listSummaries(project.id)
     const appUrl = process.env.APP_URL ?? 'http://localhost:3333'
     const apiKeyRaw = (session.flashMessages.get('apiKeyRaw') as string | undefined) ?? null
 
@@ -38,6 +42,7 @@ export default class IntegrationPagesController {
         project: { id: project.id, name: project.name, slug: project.slug },
         apiKeys: apiKeys.map((k) => new ApiKeyTransformer(k).toObject()),
         webhooks: webhooks.map((w) => new WebhookTransformer(w).toObject()),
+        templates,
         webhookSample: buildSampleWebhookPayload(),
         appUrl,
         apiKeyRaw,

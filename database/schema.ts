@@ -349,6 +349,7 @@ export class WebhookSubscriptionSchema extends BaseModel {
     'id',
     'projectId',
     'secret',
+    'templateId',
     'updatedAt',
     'url',
   ] as const
@@ -365,6 +366,8 @@ export class WebhookSubscriptionSchema extends BaseModel {
   declare projectId: number
   @column()
   declare secret: string
+  @column()
+  declare templateId: number | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
   @column()

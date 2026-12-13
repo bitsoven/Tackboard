@@ -111,3 +111,85 @@ test.group('Integrations | webhook payload example', (group) => {
     assert.include(res.text(), 'webhookSample')
   })
 })
+
+test.group('Integrations | webhook template filter', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('only the webhook bound to the report widget fires', async ({ client, assert }) => {
+    const received: string[] = []
+    const server = http.createServer((req, res) => {
+      let body = ''
+      req.on('data', (chunk) => (body += chunk))
+      req.on('end', () => {
+        received.push(body)
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end('{"ok":true}')
+      })
+    })
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
+    const port = (server.address() as any).port
+    const url = `http://127.0.0.1:${port}/hook`
+
+    const user = await User.create({
+      email: 'filter@example.com',
+      password: 'password123',
+      fullName: 'Filter',
+      role: 'admin',
+    })
+    const project = await Project.create({
+      name: 'Filter Project',
+      slug: 'filter-project',
+      ownerId: user.id,
+    })
+    const { rawKey } = await ApiKey.generate(project.id, 'filter')
+    const bugTemplate = await ReportTemplate.create({
+      projectId: project.id,
+      name: 'Bug Report',
+      isDefault: true,
+    })
+    const featureTemplate = await ReportTemplate.create({
+      projectId: project.id,
+      name: 'Feature Request',
+      isDefault: false,
+    })
+
+    // One webhook for every widget, one only for feature requests.
+    await WebhookSubscription.create({
+      projectId: project.id,
+      url,
+      events: ['report.created'],
+      secret: 'filter-secret-one',
+      active: true,
+      templateId: null,
+    })
+    await WebhookSubscription.create({
+      projectId: project.id,
+      url,
+      events: ['report.created'],
+      secret: 'filter-secret-two',
+      active: true,
+      templateId: featureTemplate.id,
+    })
+
+    const ingest = (title: string, templateId: number) =>
+      client
+        .post(`/api/public/reports?key=${rawKey}`)
+        .header('Origin', 'http://localhost:3000')
+        .json({ title, reporterEmail: 'user@example.com', templateId, fieldValues: {} })
+
+    // A bug report must only reach the catch-all webhook.
+    const bug = await ingest('Bug report', bugTemplate.id)
+    bug.assertStatus(201)
+    await new Promise((r) => setTimeout(r, 300))
+    assert.lengthOf(received, 1)
+
+    // A feature request reaches both.
+    const feature = await ingest('Feature request', featureTemplate.id)
+    feature.assertStatus(201)
+    await new Promise((r) => setTimeout(r, 300))
+    assert.lengthOf(received, 3)
+
+    server.closeAllConnections()
+    server.close()
+  })
+})

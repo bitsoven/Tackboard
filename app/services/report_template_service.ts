@@ -75,6 +75,18 @@ export default class ReportTemplateService {
       .preload('fields', (q) => q.orderBy('sortOrder', 'asc'))
   }
 
+  /**
+   * Lightweight id/name list for pickers (webhook filters, etc.).
+   */
+  async listSummaries(projectId: number): Promise<Array<{ id: number; name: string }>> {
+    const templates = await ReportTemplate.query()
+      .where('projectId', projectId)
+      .orderBy('isDefault', 'desc')
+      .orderBy('createdAt', 'asc')
+      .select('id', 'name')
+    return templates.map((t) => ({ id: t.id, name: t.name }))
+  }
+
   async findById(templateId: number): Promise<ReportTemplate> {
     const template = await ReportTemplate.query()
       .where('id', templateId)

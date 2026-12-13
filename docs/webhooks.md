@@ -13,6 +13,20 @@ the same page shows a live example payload.
 
 A subscription receives only the events you tick.
 
+## Filtering by widget
+
+Each project can have several widgets (report templates) — a bug report form, a
+feature request form, and so on. A subscription can target one of them:
+
+| Setting          | Receives                                                        |
+| ---------------- | --------------------------------------------------------------- |
+| **All widgets**  | Every report in the project (default, `templateId: null`)        |
+| A single widget  | Only reports submitted through that template                     |
+
+Pick it in the **Widget** select when adding a webhook. The delivered body's
+`report.templateId` tells you which widget the report came from, so one endpoint
+can still tell them apart.
+
 ## Request
 
 ```

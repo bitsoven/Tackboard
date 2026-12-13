@@ -20,6 +20,7 @@ type Webhook = {
   url: string
   events: string[]
   active: boolean
+  templateId: number | null
   createdAt: string | null
 }
 type Project = { id: number; name: string; slug: string }
@@ -36,6 +37,7 @@ const props = defineProps<{
   project: Project
   apiKeys: ApiKey[]
   webhooks: Webhook[]
+  templates: Array<{ id: number; name: string }>
   webhookSample: WebhookSample
   appUrl: string
   apiKeyRaw: string | null
@@ -75,7 +77,12 @@ function revokeKey(id: number) {
   )
 }
 
-const webhookForm = useForm({ url: '', events: [] as string[], secret: '' })
+const webhookForm = useForm({
+  url: '',
+  events: [] as string[],
+  secret: '',
+  templateId: '' as number | '',
+})
 
 function toggleEvent(event: string, checked: boolean) {
   if (checked) {
@@ -86,7 +93,17 @@ function toggleEvent(event: string, checked: boolean) {
 }
 
 function createWebhook() {
-  webhookForm.post(`/projects/${props.project.id}/integrations/webhooks`, { preserveScroll: true })
+  webhookForm
+    .transform((data) => ({
+      ...data,
+      templateId: data.templateId === '' ? null : Number(data.templateId),
+    }))
+    .post(`/projects/${props.project.id}/integrations/webhooks`, { preserveScroll: true })
+}
+
+function templateName(templateId: number | null): string {
+  if (!templateId) return 'All widgets'
+  return props.templates.find((t) => t.id === templateId)?.name ?? 'Unknown widget'
 }
 
 function deleteWebhook(id: number) {
@@ -233,8 +250,13 @@ function deleteWebhook(id: number) {
                   {{ event }}
                 </span>
               </div>
-              <p class="mt-1 text-xs" :class="webhook.active ? 'text-avatar-teal' : 'text-ink-300'">
-                {{ webhook.active ? '● Active' : '○ Inactive' }}
+              <p class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                <span class="rounded bg-white px-1.5 py-0.5 font-heading text-[11px] text-ink-600">
+                  {{ templateName(webhook.templateId) }}
+                </span>
+                <span :class="webhook.active ? 'text-avatar-teal' : 'text-ink-300'">
+                  {{ webhook.active ? '● Active' : '○ Inactive' }}
+                </span>
               </p>
             </div>
             <button
@@ -280,6 +302,27 @@ function deleteWebhook(id: number) {
               {{ event }}
             </label>
           </div>
+        </div>
+        <div>
+          <label
+            for="webhook-template"
+            class="mb-1 block font-heading text-[13px] font-bold text-ink-900"
+          >
+            Widget
+          </label>
+          <select
+            id="webhook-template"
+            v-model="webhookForm.templateId"
+            class="w-full rounded-[10px] border border-hairline bg-white px-3.5 py-2.5 font-heading text-[14px] text-ink-900 focus:ring-2 focus:ring-accent focus:outline-none"
+          >
+            <option value="">All widgets</option>
+            <option v-for="template in props.templates" :key="template.id" :value="template.id">
+              {{ template.name }}
+            </option>
+          </select>
+          <p class="mt-1 font-heading text-[12px] text-ink-600">
+            Only receive reports submitted through this widget. "All widgets" receives every report.
+          </p>
         </div>
         <TbInput
           id="webhook-secret"

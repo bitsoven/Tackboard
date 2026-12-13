@@ -9,6 +9,7 @@ export default class WebhookTransformer extends BaseTransformer<WebhookSubscript
       projectId: r.projectId,
       url: r.url,
       events: Array.isArray(r.events) ? r.events : [],
+      templateId: r.templateId ?? null,
       active: !!r.active,
       createdAt: r.createdAt?.toISO() ?? null,
       updatedAt: r.updatedAt?.toISO() ?? null,

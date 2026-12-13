@@ -3,6 +3,8 @@ import crypto from 'node:crypto'
 import { DateTime } from 'luxon'
 import type Report from '#models/report'
 import WebhookSubscription from '#models/webhook_subscription'
+import ReportTemplate from '#models/report_template'
+import WebhookException from '#exceptions/webhook_exception'
 
 export const WEBHOOK_EVENTS = ['report.created', 'report.updated'] as const
 
@@ -90,6 +92,8 @@ export default class WebhookService {
     for (const sub of subscriptions) {
       const events = parseJsonArray(sub.events)
       if (!events.includes(event)) continue
+      // A subscription may target one widget/template; NULL means every widget.
+      if (sub.templateId && sub.templateId !== report.templateId) continue
       await this.send(sub, event, report)
     }
   }
@@ -130,8 +134,15 @@ export default class WebhookService {
 
   static async create(
     projectId: number,
-    data: { url: string; events: string[]; secret?: string; active?: boolean }
+    data: {
+      url: string
+      events: string[]
+      secret?: string
+      active?: boolean
+      templateId?: number | null
+    }
   ): Promise<WebhookSubscription> {
+    const templateId = await this.assertTemplateInProject(projectId, data.templateId)
     const secret = data.secret ?? crypto.randomBytes(24).toString('hex')
     return WebhookSubscription.create({
       projectId,
@@ -139,18 +150,41 @@ export default class WebhookService {
       events: data.events,
       secret,
       active: data.active ?? true,
+      templateId,
     })
+  }
+
+  /**
+   * A subscription may only target a widget that belongs to the same project.
+   */
+  private static async assertTemplateInProject(
+    projectId: number,
+    templateId?: number | null
+  ): Promise<number | null> {
+    if (!templateId) return null
+    const template = await ReportTemplate.find(templateId)
+    if (!template || template.projectId !== projectId) throw WebhookException.unknownTemplate()
+    return template.id
   }
 
   static async update(
     id: number,
-    data: { url?: string; events?: string[]; secret?: string; active?: boolean }
+    data: {
+      url?: string
+      events?: string[]
+      secret?: string
+      active?: boolean
+      templateId?: number | null
+    }
   ): Promise<WebhookSubscription> {
     const sub = await WebhookSubscription.findOrFail(id)
     if (data.url !== undefined) sub.url = data.url
     if (data.events !== undefined) sub.events = data.events
     if (data.secret !== undefined) sub.secret = data.secret
     if (data.active !== undefined) sub.active = data.active
+    if (data.templateId !== undefined) {
+      sub.templateId = await this.assertTemplateInProject(sub.projectId, data.templateId)
+    }
     sub.updatedAt = DateTime.now()
     await sub.save()
     return sub
