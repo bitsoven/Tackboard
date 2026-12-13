@@ -553,3 +553,44 @@ test.group('Report ingest | notification emails', (group) => {
     }
   })
 })
+
+test.group('Report ingest | verification mail', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('sends the verification mail through the fake mailer', async ({ client, assert }) => {
+    const owner = await User.create({
+      email: 'verify-mail@example.com',
+      password: 'password123',
+      fullName: 'Verify Mail',
+      role: 'member',
+    })
+    const project = await Project.create({
+      name: 'Verify Mail Project',
+      slug: `verify-mail-${Date.now()}`,
+      ownerId: owner.id,
+      requireEmailVerification: true,
+    })
+    const { rawKey } = await ApiKey.generate(project.id, 'verify-mail')
+    await ReportTemplate.create({ projectId: project.id, name: 'Tmpl', isDefault: true })
+
+    const fake = mail.fake()
+    try {
+      const res = await client
+        .post('/api/public/reports?key=' + rawKey)
+        .header('Origin', 'http://localhost:3000')
+        .json({
+          title: 'Needs verification',
+          reporterEmail: 'reporter@example.com',
+          fieldValues: {},
+        })
+      res.assertStatus(201)
+
+      const verificationModule = await import('#mails/verification_mail')
+      const VerificationMail = verificationModule.default
+      const sent = fake.mails.sent((m) => m instanceof VerificationMail)
+      assert.lengthOf(sent, 1)
+    } finally {
+      mail.restore()
+    }
+  })
+})

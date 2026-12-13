@@ -49,5 +49,5 @@ export function sendReportReply(
   body: string,
   options: ReplyMailOptions
 ): Promise<unknown> {
-  return new ReportReplyMail(report, body, options).send(mail.use())
+  return mail.use().send(new ReportReplyMail(report, body, options))
 }

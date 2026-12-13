@@ -38,5 +38,5 @@ export default class VerificationMail extends BaseMail {
 }
 
 export function sendVerificationMail(report: Report, verifyUrl: string): Promise<unknown> {
-  return new VerificationMail(report, verifyUrl).send(mail.use())
+  return mail.use().send(new VerificationMail(report, verifyUrl))
 }

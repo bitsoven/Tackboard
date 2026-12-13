@@ -43,5 +43,5 @@ export function sendTeamInviteMail(
   member: TeamMember,
   acceptUrl: string
 ): Promise<unknown> {
-  return new TeamInviteMail(project, member, acceptUrl).send(mail.use())
+  return mail.use().send(new TeamInviteMail(project, member, acceptUrl))
 }
