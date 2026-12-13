@@ -1,6 +1,8 @@
 import { test } from '@japa/runner'
 import testUtils from '@adonisjs/core/services/test_utils'
 import drive from '@adonisjs/drive/services/main'
+import mail from '@adonisjs/mail/services/main'
+import NewReportMail from '#mails/new_report_mail'
 import { randomUUID } from 'node:crypto'
 import User from '#models/user'
 import Project from '#models/project'
@@ -484,5 +486,70 @@ test.group('Report ingest | screenshot URL sanitation', (group) => {
 
     res.assertStatus(201)
     assert.isNull(res.body().data.screenshotUrl)
+  })
+})
+
+test.group('Report ingest | notification emails', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  async function setupProject(email: string) {
+    const owner = await User.create({
+      email,
+      password: 'password123',
+      fullName: 'Owner',
+      role: 'member',
+    })
+    const project = await Project.create({
+      name: 'Mail Project',
+      slug: `mail-${Date.now()}`,
+      ownerId: owner.id,
+    })
+    const { rawKey } = await ApiKey.generate(project.id, 'mail')
+    await ReportTemplate.create({ projectId: project.id, name: 'Tmpl', isDefault: true })
+    return { owner, project, rawKey }
+  }
+
+  test('emails the owner about a new report when the preference is on', async ({
+    client,
+    assert,
+  }) => {
+    const { rawKey } = await setupProject('mail-on@example.com')
+    const fake = mail.fake()
+
+    try {
+      const res = await client
+        .post('/api/public/reports?key=' + rawKey)
+        .header('Origin', 'http://localhost:3000')
+        .json({ title: 'Mail me', reporterEmail: 'reporter@example.com', fieldValues: {} })
+      res.assertStatus(201)
+
+      const sent = fake.mails.sent((m) => m instanceof NewReportMail)
+      assert.isTrue(sent.length > 0, `sent: ${fake.mails.sent().length}`)
+    } finally {
+      mail.restore()
+    }
+  })
+
+  test('skips the email when the owner opted out', async ({ client, assert }) => {
+    const { owner, rawKey } = await setupProject('mail-off@example.com')
+    owner.notifyNewReport = false
+    await owner.save()
+
+    const fake = mail.fake()
+
+    try {
+      const res = await client
+        .post('/api/public/reports?key=' + rawKey)
+        .header('Origin', 'http://localhost:3000')
+        .json({ title: 'No mail', reporterEmail: 'reporter@example.com', fieldValues: {} })
+      res.assertStatus(201)
+
+      assert.lengthOf(
+        fake.mails.sent((m) => m instanceof NewReportMail),
+        0
+      )
+    } finally {
+      mail.restore()
+    }
   })
 })

@@ -308,6 +308,8 @@ export class UserSchema extends BaseModel {
     'email',
     'fullName',
     'id',
+    'notifyNewMessage',
+    'notifyNewReport',
     'password',
     'passwordResetExpiresAt',
     'passwordResetToken',
@@ -323,6 +325,10 @@ export class UserSchema extends BaseModel {
   declare fullName: string | null
   @column({ isPrimary: true })
   declare id: number
+  @column()
+  declare notifyNewMessage: boolean
+  @column()
+  declare notifyNewReport: boolean
   @column({ serializeAs: null })
   declare password: string
   @column.dateTime()

@@ -15,6 +15,8 @@ import drive from '@adonisjs/drive/services/main'
 import ReportVerificationException from '#exceptions/report_verification_exception'
 import ReportNotFoundException from '#exceptions/report_not_found_exception'
 import { sendVerificationMail } from '#mails/verification_mail'
+import { sendNewReportMail } from '#mails/new_report_mail'
+import User from '#models/user'
 import WebhookService from '#services/webhook_service'
 import { randomUUID } from 'node:crypto'
 
@@ -221,8 +223,27 @@ export default class ReportService {
 
     // Fire outbound webhooks + optional GitHub issue sync (best-effort).
     await this.notifyIntegrations(report, 'report.created')
+    await this.notifyProjectOwner(report)
 
     return report
+  }
+
+  /**
+   * Email the project owner about a new report when they opted in. Best-effort:
+   * a mail failure must never reject the ingest.
+   */
+  protected async notifyProjectOwner(report: Report): Promise<void> {
+    try {
+      const project = await Project.find(report.projectId)
+      if (!project) return
+      const owner = await User.find(project.ownerId)
+      if (!owner?.notifyNewReport || !owner.email) return
+
+      const appUrl = (process.env.APP_URL ?? 'http://localhost:3333').replace(/\/$/, '')
+      await sendNewReportMail(report, project.name, `${appUrl}/reports/${report.id}`, owner.email)
+    } catch (error) {
+      console.warn('Failed to send new report email', (error as Error)?.message)
+    }
   }
 
   /**

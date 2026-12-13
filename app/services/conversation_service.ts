@@ -2,10 +2,11 @@ import { Exception } from '@adonisjs/core/exceptions'
 import Report from '#models/report'
 import Conversation from '#models/conversation'
 import Message from '#models/message'
-import type User from '#models/user'
+import User from '#models/user'
 import Notification from '#models/notification'
 import Project from '#models/project'
 import { sendReportReply } from '#mails/report_reply_mail'
+import { sendNewMessageMail } from '#mails/new_message_mail'
 import { randomUUID } from 'node:crypto'
 
 export type InboundEmailPayload = {
@@ -197,7 +198,7 @@ export default class ConversationService {
     return ids
   }
 
-  protected async notifyAssigned(report: Report, _message: Message): Promise<void> {
+  protected async notifyAssigned(report: Report, message: Message): Promise<void> {
     let userId = report.assigneeId
     if (!userId) {
       const project = await Project.find(report.projectId)
@@ -209,6 +210,17 @@ export default class ConversationService {
       type: 'new_message',
       data: { reportId: report.id, title: report.title },
     })
+
+    // Email the assignee/owner about the reply when they opted in. Best-effort:
+    // the inbound message is already stored, so a mail failure must not throw.
+    try {
+      const user = await User.find(userId)
+      if (!user?.notifyNewMessage || !user.email) return
+      const appUrl = (process.env.APP_URL ?? 'http://localhost:3333').replace(/\/$/, '')
+      await sendNewMessageMail(report, message.body, `${appUrl}/reports/${report.id}`, user.email)
+    } catch (error) {
+      console.warn('Failed to send new message email', (error as Error)?.message)
+    }
   }
 
   protected toResult(message: Message): MessageResult {

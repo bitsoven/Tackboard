@@ -57,6 +57,13 @@ export const signupValidator = vine.create({
   inviteToken: vine.string().optional(),
 })
 
+export const updateNotificationPreferencesValidator = vine.compile(
+  vine.object({
+    notifyNewReport: vine.boolean(),
+    notifyNewMessage: vine.boolean(),
+  })
+)
+
 export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),

@@ -5,8 +5,8 @@ import { Link } from '@adonisjs/inertia/vue'
 import { toast } from 'vue-sonner'
 
 const props = defineProps<{
-  /** Currently active nav key, e.g. "general" or "team". */
-  active: 'general' | 'team'
+  /** Currently active nav key. */
+  active: 'general' | 'team' | 'roles' | 'notifications'
 }>()
 
 const page = usePage<any>()
@@ -48,15 +48,29 @@ function comingSoon() {
         Team Members
       </component>
 
-      <button
-        v-for="item in ['Roles & Permissions', 'Notifications']"
-        :key="item"
-        type="button"
-        class="rounded-lg bg-transparent px-3.5 py-2.5 text-left font-heading text-[14px] font-medium leading-none text-ink-600 hover:bg-surface"
-        @click="comingSoon"
+      <Link
+        href="/settings/roles"
+        class="rounded-lg px-3.5 py-2.5 text-left font-heading text-[14px] leading-none transition-colors"
+        :class="
+          props.active === 'roles'
+            ? 'bg-status-bg font-bold text-accent'
+            : 'font-medium text-ink-600 hover:bg-surface'
+        "
       >
-        {{ item }}
-      </button>
+        Roles &amp; Permissions
+      </Link>
+
+      <Link
+        href="/settings/notifications"
+        class="rounded-lg px-3.5 py-2.5 text-left font-heading text-[14px] leading-none transition-colors"
+        :class="
+          props.active === 'notifications'
+            ? 'bg-status-bg font-bold text-accent'
+            : 'font-medium text-ink-600 hover:bg-surface'
+        "
+      >
+        Notifications
+      </Link>
     </nav>
 
     <!-- Right content -->

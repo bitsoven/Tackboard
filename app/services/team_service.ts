@@ -16,6 +16,49 @@ type InviteParams = {
   actorRole: string
 }
 
+export type TeamRole = 'owner' | 'admin' | 'member'
+
+/**
+ * What each project role may do. Kept next to the enforcement helpers
+ * (`canAccess` / `canManage`) so the Roles page cannot drift from the code.
+ */
+export const ROLE_CAPABILITIES: Array<{
+  capability: string
+  description: string
+  owner: boolean
+  admin: boolean
+  member: boolean
+}> = [
+  {
+    capability: 'View reports',
+    description: 'Reports, inbox, conversations and diagnostics for the project.',
+    owner: true,
+    admin: true,
+    member: true,
+  },
+  {
+    capability: 'Manage integrations',
+    description: 'Create and revoke API tokens, and add or delete outbound webhooks.',
+    owner: true,
+    admin: true,
+    member: true,
+  },
+  {
+    capability: 'Manage team',
+    description: 'Invite people, change their role, and remove them from the project.',
+    owner: true,
+    admin: true,
+    member: false,
+  },
+  {
+    capability: 'Project settings',
+    description: 'Rename or delete the project and change its verification policy.',
+    owner: true,
+    admin: false,
+    member: false,
+  },
+]
+
 export default class TeamService {
   /**
    * Access = global admin, the project owner, or any accepted team member.

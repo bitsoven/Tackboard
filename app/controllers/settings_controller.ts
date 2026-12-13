@@ -3,7 +3,8 @@ import { inject } from '@adonisjs/core'
 import Project from '#models/project'
 import AccountService from '#services/account_service'
 import ProjectService from '#services/project_service'
-import { updateAccountValidator } from '#validators/user'
+import { updateAccountValidator, updateNotificationPreferencesValidator } from '#validators/user'
+import { ROLE_CAPABILITIES } from '#services/team_service'
 import { updateProjectValidator } from '#validators/project'
 
 @inject()
@@ -21,6 +22,37 @@ export default class SettingsController {
       password: payload.password,
     })
     session.flash('success', 'Account settings updated')
+    return response.redirect().back()
+  }
+
+  async roles({ inertia }: HttpContext) {
+    return inertia.render(
+      'settings/roles' as any,
+      {
+        capabilities: ROLE_CAPABILITIES,
+        breadcrumb: [{ label: 'Settings' }, { label: 'Roles & Permissions' }],
+      } as any
+    )
+  }
+
+  async notifications({ inertia, auth }: HttpContext) {
+    const user = auth.user!
+    return inertia.render(
+      'settings/notifications' as any,
+      {
+        preferences: {
+          notifyNewReport: !!user.notifyNewReport,
+          notifyNewMessage: !!user.notifyNewMessage,
+        },
+        breadcrumb: [{ label: 'Settings' }, { label: 'Notifications' }],
+      } as any
+    )
+  }
+
+  async updateNotifications({ request, auth, response, session }: HttpContext) {
+    const payload = await request.validateUsing(updateNotificationPreferencesValidator)
+    await AccountService.updateNotificationPreferences(auth.user!.id, payload)
+    session.flash('success', 'Notification preferences updated')
     return response.redirect().back()
   }
 

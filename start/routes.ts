@@ -291,6 +291,21 @@ router
       .as('team.settings')
       .use(middleware.auth())
     router
+      .get('/settings/roles', [() => import('#controllers/settings_controller'), 'roles'])
+      .as('settings.roles')
+    router
+      .get('/settings/notifications', [
+        () => import('#controllers/settings_controller'),
+        'notifications',
+      ])
+      .as('settings.notifications')
+    router
+      .patch('/settings/notifications', [
+        () => import('#controllers/settings_controller'),
+        'updateNotifications',
+      ])
+      .as('settings.notifications.update')
+    router
       .get('/settings', [() => import('#controllers/settings_controller'), 'index'])
       .as('settings.index')
     router
