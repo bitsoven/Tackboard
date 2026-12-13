@@ -49,7 +49,7 @@ function comingSoon() {
       </component>
 
       <button
-        v-for="item in ['Roles & Permissions', 'Notifications', 'Billing']"
+        v-for="item in ['Roles & Permissions', 'Notifications']"
         :key="item"
         type="button"
         class="rounded-lg bg-transparent px-3.5 py-2.5 text-left font-heading text-[14px] font-medium leading-none text-ink-600 hover:bg-surface"
