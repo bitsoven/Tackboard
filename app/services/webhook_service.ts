@@ -8,7 +8,11 @@ export const WEBHOOK_EVENTS = ['report.created', 'report.updated'] as const
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]
 
-function buildReportPayload(report: Report) {
+/**
+ * Serialized report shape sent to subscribers. Exported so the example payload
+ * shown in the admin UI is generated from the same field list.
+ */
+export function buildReportPayload(report: Report) {
   const r = report as any
   return {
     id: r.id,
@@ -21,6 +25,32 @@ function buildReportPayload(report: Report) {
     pageUrl: r.pageUrl,
     createdAt: r.createdAt?.toISO() ?? null,
     updatedAt: r.updatedAt?.toISO() ?? null,
+  }
+}
+
+/**
+ * Example body for the admin UI. Built from the same fields as the real
+ * delivery so the preview never drifts from what is actually sent.
+ */
+export function buildSampleWebhookPayload(event: WebhookEvent = 'report.created') {
+  const createdAt = DateTime.fromISO('2026-12-13T10:00:00.000Z')
+  const sample = {
+    id: '9f6b1c2e-4a5d-4c66-9a0b-3f1d2c7e8b41',
+    projectId: 1,
+    templateId: 1,
+    title: 'Checkout button does nothing',
+    status: 'open',
+    priority: 'medium',
+    reporterEmail: 'reporter@example.com',
+    pageUrl: 'https://app.example.com/checkout',
+    createdAt,
+    updatedAt: createdAt,
+  }
+
+  return {
+    event,
+    report: buildReportPayload(sample as unknown as Report),
+    timestamp: '2026-12-13T10:00:01.000Z',
   }
 }
 

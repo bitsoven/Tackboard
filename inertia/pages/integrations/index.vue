@@ -26,13 +26,33 @@ type Project = { id: number; name: string; slug: string }
 
 defineOptions({ layout: AppShell })
 
+type WebhookSample = {
+  event: string
+  report: Record<string, unknown>
+  timestamp: string
+}
+
 const props = defineProps<{
   project: Project
   apiKeys: ApiKey[]
   webhooks: Webhook[]
+  webhookSample: WebhookSample
   appUrl: string
   apiKeyRaw: string | null
 }>()
+
+const webhookSampleJson = computed(() => JSON.stringify(props.webhookSample, null, 2))
+const webhookSampleCopied = ref(false)
+
+async function copyWebhookSample() {
+  try {
+    await navigator.clipboard.writeText(webhookSampleJson.value)
+    webhookSampleCopied.value = true
+    setTimeout(() => (webhookSampleCopied.value = false), 2000)
+  } catch {
+    webhookSampleCopied.value = false
+  }
+}
 
 const WEBHOOK_EVENTS = ['report.created', 'report.updated']
 
@@ -276,6 +296,34 @@ function deleteWebhook(id: number) {
           </TbButton>
         </div>
       </form>
+
+      <details class="rounded-[10px] border border-hairline bg-surface/60">
+        <summary
+          class="cursor-pointer px-4 py-3 font-heading text-[12px] font-bold tracking-[0.4px] text-label"
+        >
+          EXAMPLE PAYLOAD
+        </summary>
+        <div class="flex flex-col gap-3 px-4 pb-4">
+          <p class="text-[12px] text-ink-600">
+            Sent as a <code class="rounded bg-white px-1">POST</code> to your endpoint with the
+            headers <code class="rounded bg-white px-1">X-Trackboard-Event</code> and
+            <code class="rounded bg-white px-1">X-Trackboard-Signature: sha256=&lt;hmac&gt;</code>
+            (HMAC-SHA256 of the raw body, keyed with the signing secret).
+          </p>
+          <div class="relative">
+            <button
+              type="button"
+              class="absolute right-2 top-2 rounded-md border border-hairline bg-white px-2 py-1 font-heading text-[11px] font-bold text-ink-600 transition-colors hover:bg-surface"
+              @click="copyWebhookSample"
+            >
+              {{ webhookSampleCopied ? 'Copied!' : 'Copy' }}
+            </button>
+            <pre
+              class="max-h-72 overflow-auto rounded-[10px] bg-white p-3 pr-16 font-mono text-xs text-ink-900"
+              >{{ webhookSampleJson }}</pre>
+          </div>
+        </div>
+      </details>
     </ReportCard>
 
     <!-- GitHub placeholder -->

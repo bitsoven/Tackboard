@@ -3,7 +3,7 @@ import { inject } from '@adonisjs/core'
 import Project from '#models/project'
 import TeamService from '#services/team_service'
 import ApiKeyService from '#services/api_key_service'
-import WebhookService from '#services/webhook_service'
+import WebhookService, { buildSampleWebhookPayload } from '#services/webhook_service'
 import ApiKeyTransformer from '#transformers/api_key_transformer'
 import WebhookTransformer from '#transformers/webhook_transformer'
 
@@ -38,6 +38,7 @@ export default class IntegrationPagesController {
         project: { id: project.id, name: project.name, slug: project.slug },
         apiKeys: apiKeys.map((k) => new ApiKeyTransformer(k).toObject()),
         webhooks: webhooks.map((w) => new WebhookTransformer(w).toObject()),
+        webhookSample: buildSampleWebhookPayload(),
         appUrl,
         apiKeyRaw,
         breadcrumb: [{ label: 'Settings', href: '/settings' }, { label: 'Integrations' }],
