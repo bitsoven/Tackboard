@@ -130,13 +130,14 @@ email — leave them empty for none.
 - `resources/views` — Edge root layout
 - `tests/` — Japa suites (unit / functional / browser)
 - `load-test/` — standalone ingest load generator
-- `docs/` — self-hosting, embedding, CSP, and license-review guides
+- `docs/` — self-hosting, embedding, CSP, webhooks and license-review guides
 
 ## Documentation
 
 - [Self-hosting](./docs/self-hosting.md) — Docker / Coolify deploy + env vars
 - [Embedding the widget](./docs/embedding.md) — `<script>` snippet + options
 - [CSP for self-hosters](./docs/csp.md) — script-src allowlist for the widget
+- [Webhooks](./docs/webhooks.md) — payload shape, signature verification, delivery behaviour
 - [License review](./docs/license-review.md) — confirmation all features are core
 - [Contributing](./CONTRIBUTING.md) — conventions and PR expectations
 

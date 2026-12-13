@@ -32,3 +32,23 @@ test.group('Webhook payload', () => {
     assert.equal(buildSampleWebhookPayload().event, 'report.created')
   })
 })
+
+test.group('Webhook payload | date handling', () => {
+  test('accepts ISO strings as well as Luxon DateTimes', ({ assert }) => {
+    const fromStrings = buildReportPayload({
+      id: 'x',
+      createdAt: '2026-12-13T10:00:00.000Z',
+      updatedAt: null,
+    } as any)
+    assert.equal(fromStrings.createdAt, '2026-12-13T10:00:00.000Z')
+    assert.isNull(fromStrings.updatedAt)
+
+    const fromDateTimes = buildReportPayload({
+      id: 'x',
+      createdAt: DateTime.fromISO('2026-12-13T10:00:00.000Z'),
+      updatedAt: DateTime.fromISO('2026-12-13T11:00:00.000Z'),
+    } as any)
+    assert.equal(fromDateTimes.createdAt, '2026-12-13T10:00:00.000+00:00')
+    assert.equal(fromDateTimes.updatedAt, '2026-12-13T11:00:00.000+00:00')
+  })
+})

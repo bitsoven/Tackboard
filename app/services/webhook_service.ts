@@ -14,6 +14,15 @@ export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]
  */
 export function buildReportPayload(report: Report) {
   const r = report as any
+  // Models give Luxon DateTimes, but this helper is also used to render the
+  // admin example. Accept plain ISO strings too instead of throwing on .toISO.
+  const asIso = (value: unknown): string | null => {
+    if (!value) return null
+    if (typeof value === 'string') return value
+    const maybe = value as { toISO?: () => string | null }
+    return typeof maybe.toISO === 'function' ? maybe.toISO() : null
+  }
+
   return {
     id: r.id,
     projectId: r.projectId,
@@ -23,8 +32,8 @@ export function buildReportPayload(report: Report) {
     priority: r.priority,
     reporterEmail: r.reporterEmail,
     pageUrl: r.pageUrl,
-    createdAt: r.createdAt?.toISO() ?? null,
-    updatedAt: r.updatedAt?.toISO() ?? null,
+    createdAt: asIso(r.createdAt),
+    updatedAt: asIso(r.updatedAt),
   }
 }
 

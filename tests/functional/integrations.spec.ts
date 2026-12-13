@@ -84,3 +84,30 @@ test.group('Integrations', (group) => {
     server.close()
   })
 })
+
+test.group('Integrations | webhook payload example', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+
+  test('the Integrations page ships an example webhook payload', async ({ client, assert }) => {
+    const user = await User.create({
+      email: 'example-payload@example.com',
+      password: 'password123',
+      fullName: 'Example Payload',
+      role: 'admin',
+    })
+    const project = await Project.create({
+      name: 'Payload Project',
+      slug: 'payload-project',
+      ownerId: user.id,
+    })
+
+    const res = await client.get(`/projects/${project.id}/integrations`).loginAs(user)
+    res.assertStatus(200)
+
+    // The sample is built from the real delivery shape, so its fields must reach
+    // the page (used by the "Example payload" block).
+    assert.include(res.text(), 'Checkout button does nothing')
+    assert.include(res.text(), 'report.created')
+    assert.include(res.text(), 'webhookSample')
+  })
+})
