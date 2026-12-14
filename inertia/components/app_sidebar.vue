@@ -3,15 +3,7 @@ import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { Link } from '@adonisjs/inertia/vue'
 import { router } from '@inertiajs/vue3'
-import {
-  ClipboardList,
-  FolderKanban,
-  LayoutDashboard,
-  LogOut,
-  Plug,
-  Settings,
-  Users,
-} from '@lucide/vue'
+import { ClipboardList, FolderKanban, LayoutDashboard, LogOut, Settings, Users } from '@lucide/vue'
 import BrandMark from '~/components/brand_mark.vue'
 
 const page = usePage<any>()
@@ -29,13 +21,10 @@ const activeProject = computed(
   () => projects.value.find((p) => p.id === projectInUrl.value) ?? firstProject.value
 )
 const path = computed(() => page.url.split('?')[0])
-// "Projects" covers everything under /projects except the pages that own their
-// own nav entry (Integrations, Team), so only one item is ever highlighted.
+// "Projects" covers everything under /projects except Team, which has its own
+// nav entry. Integrations lives inside a project page, so it highlights Projects.
 const onProjects = computed(
-  () =>
-    path.value.startsWith('/projects') &&
-    !path.value.includes('/integrations') &&
-    !path.value.includes('/team')
+  () => path.value.startsWith('/projects') && !path.value.includes('/team')
 )
 const onTeam = computed(() => path.value.includes('/team'))
 
@@ -54,12 +43,6 @@ const items = computed(() => {
       icon: ClipboardList,
       href: '/reports',
       active: page.url.startsWith('/reports'),
-    },
-    {
-      label: 'Integrations',
-      icon: Plug,
-      href: pid ? `/projects/${pid}/integrations` : '/projects/1/integrations',
-      active: page.url.includes('/integrations'),
     },
     {
       label: 'Team',

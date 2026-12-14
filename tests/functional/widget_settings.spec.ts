@@ -14,7 +14,11 @@ test.group('Settings | widget page', (group) => {
       role: 'member',
     })
     const first = await Project.create({ name: 'First Project', slug: 'first', ownerId: user.id })
-    const second = await Project.create({ name: 'Second Project', slug: 'second', ownerId: user.id })
+    const second = await Project.create({
+      name: 'Second Project',
+      slug: 'second',
+      ownerId: user.id,
+    })
 
     const defaultPage = await client.get('/settings/widget').loginAs(user)
     defaultPage.assertStatus(200)
