@@ -197,7 +197,7 @@ function deleteWebhook(id: number) {
         Copy the embed snippet and see setup steps with a live preview.
       </p>
       <Link
-        href="/settings/widget"
+        :href="`/settings/widget?project=${props.project.id}`"
         class="flex items-center justify-between rounded-[10px] bg-surface px-4 py-3.5 transition-colors hover:bg-hairline/60"
       >
         <span>

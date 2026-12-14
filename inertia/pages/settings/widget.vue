@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Head } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 import AppShell from '~/layouts/app_shell.vue'
 import { Link } from '@adonisjs/inertia/vue'
 
@@ -17,12 +17,19 @@ type Project = { id: number; name: string; slug: string }
 
 const props = defineProps<{
   project: Project
+  projects: Array<{ id: number; name: string }>
   apiKeys: ApiKey[]
   appUrl: string
   breadcrumb: Array<{ label: string; href?: string }>
 }>()
 
 const copied = ref(false)
+
+function onProjectChange(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value)
+  if (!id) return
+  router.get('/settings/widget', { project: id }, { preserveState: false })
+}
 
 const activeKey = computed(() => {
   const key = props.apiKeys.find((k) => !k.revokedAt)
@@ -84,9 +91,22 @@ const skeletonBars = ['w-[280px]', 'w-[200px]', 'w-[240px]', 'w-[160px]']
       <!-- Header -->
       <div class="flex flex-col gap-3">
         <p class="font-heading text-[13px] font-bold tracking-[0.78px] text-accent">SETUP</p>
-        <h1 class="font-heading text-[30px] font-bold tracking-[-0.3px] text-ink-900">
-          Install the Trackboard widget
-        </h1>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="font-heading text-[30px] font-bold tracking-[-0.3px] text-ink-900">
+            Install the Trackboard widget
+          </h1>
+          <select
+            v-if="props.projects.length > 1"
+            :value="props.project.id"
+            aria-label="Project"
+            class="rounded-lg border border-hairline bg-white px-2.5 py-1.5 font-heading text-[13px] font-medium text-ink-900 focus:ring-2 focus:ring-accent focus:outline-none"
+            @change="onProjectChange"
+          >
+            <option v-for="item in props.projects" :key="item.id" :value="item.id">
+              {{ item.name }}
+            </option>
+          </select>
+        </div>
         <p class="font-heading text-[16px] leading-[1.5] text-ink-600">
           Add this snippet to your app so users can report bugs, issues and support requests without
           ever leaving it.

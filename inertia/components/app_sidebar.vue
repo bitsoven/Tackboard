@@ -16,7 +16,18 @@ import BrandMark from '~/components/brand_mark.vue'
 
 const page = usePage<any>()
 
-const firstProject = computed(() => (page.props.projects ?? [])[0] ?? null)
+const projects = computed<Array<{ id: number; name: string; slug: string }>>(
+  () => page.props.projects ?? []
+)
+const firstProject = computed(() => projects.value[0] ?? null)
+/** Project the current URL belongs to, so nav links follow the page you are on. */
+const projectInUrl = computed(() => {
+  const match = page.url.match(/\/projects\/(\d+)/)
+  return match ? Number(match[1]) : null
+})
+const activeProject = computed(
+  () => projects.value.find((p) => p.id === projectInUrl.value) ?? firstProject.value
+)
 const path = computed(() => page.url.split('?')[0])
 // "Projects" covers everything under /projects except the pages that own their
 // own nav entry (Integrations, Team), so only one item is ever highlighted.
@@ -29,7 +40,7 @@ const onProjects = computed(
 const onTeam = computed(() => path.value.includes('/team'))
 
 const items = computed(() => {
-  const pid = firstProject.value?.id ?? null
+  const pid = activeProject.value?.id ?? null
   return [
     { label: 'Overview', icon: LayoutDashboard, href: '/', active: page.url === '/' },
     {
@@ -73,6 +84,14 @@ const role = computed(() =>
 )
 const initials = computed(() => page.props.user?.initials ?? '')
 
+/** Keep the section (integrations/team/templates) when switching projects. */
+function onProjectChange(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value)
+  if (!id) return
+  const section = ['integrations', 'team', 'templates'].find((s) => path.value.includes(`/${s}`))
+  router.visit(section ? `/projects/${id}/${section}` : `/projects/${id}`)
+}
+
 function logout() {
   router.post('/logout')
 }
@@ -87,6 +106,26 @@ function logout() {
       <div class="flex items-center gap-2.5 px-5 pb-4 pt-5">
         <BrandMark :size="26" />
         <span class="font-heading text-[18px] font-bold leading-none text-ink-900">Trackboard</span>
+      </div>
+
+      <!-- Project switcher -->
+      <div v-if="projects.length > 1" class="px-3 pb-1">
+        <label
+          for="sidebar-project"
+          class="block px-2.5 pb-1 font-heading text-[11px] font-bold tracking-[0.55px] text-ink-300"
+        >
+          PROJECT
+        </label>
+        <select
+          id="sidebar-project"
+          :value="activeProject?.id ?? ''"
+          class="w-full rounded-lg border border-hairline bg-white px-2.5 py-2 font-heading text-[13px] text-ink-900 focus:ring-2 focus:ring-accent focus:outline-none"
+          @change="onProjectChange"
+        >
+          <option v-for="project in projects" :key="project.id" :value="project.id">
+            {{ project.name }}
+          </option>
+        </select>
       </div>
 
       <!-- Nav -->

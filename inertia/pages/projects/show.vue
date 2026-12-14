@@ -207,7 +207,7 @@ const quickLinks = [
     label: 'Widget install',
     desc: 'Embed snippet & live preview',
     icon: LayoutTemplate,
-    href: '/settings/widget',
+    href: `/settings/widget?project=${props.project.id}`,
   },
 ]
 

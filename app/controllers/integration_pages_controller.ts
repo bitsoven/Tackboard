@@ -5,6 +5,7 @@ import TeamService from '#services/team_service'
 import ApiKeyService from '#services/api_key_service'
 import WebhookService, { buildSampleWebhookPayload } from '#services/webhook_service'
 import ReportTemplateService from '#services/report_template_service'
+import ProjectService from '#services/project_service'
 import ApiKeyTransformer from '#transformers/api_key_transformer'
 import WebhookTransformer from '#transformers/webhook_transformer'
 
@@ -55,15 +56,14 @@ export default class IntegrationPagesController {
    * Widget install page (Figma: Widget Install). Presents the embed snippet for
    * the user's first accessible project with setup steps and a live preview.
    */
-  async widget({ inertia, auth }: HttpContext) {
+  async widget({ inertia, request, auth }: HttpContext) {
     const user = auth.user!
+    const projects = await ProjectService.listForUser(user.id, user.role)
+
+    // ?project=<id> lets the page be used for any project, not just the first.
+    const requestedId = Number(request.input('project'))
     const project =
-      user.role === 'admin'
-        ? ((await Project.query().orderBy('id', 'asc').first()) as Project | null)
-        : ((await Project.query()
-            .where('ownerId', user.id)
-            .orderBy('id', 'asc')
-            .first()) as Project | null)
+      projects.find((candidate) => candidate.id === requestedId) ?? projects[0] ?? null
 
     if (!project) return inertia.render('errors/not_found' as any, {} as any)
     if (!(await TeamService.canAccess(project.id, user.id, user.role))) {
@@ -77,6 +77,7 @@ export default class IntegrationPagesController {
       'settings/widget' as any,
       {
         project: { id: project.id, name: project.name, slug: project.slug },
+        projects: projects.map((p) => ({ id: p.id, name: p.name })),
         apiKeys: apiKeys.map((k) => new ApiKeyTransformer(k).toObject()),
         appUrl,
         breadcrumb: [{ label: 'Settings' }, { label: 'Widget' }],
