@@ -2,7 +2,8 @@ import { ReportTemplateSchema } from '#database/schema'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import { belongsTo, hasMany } from '@adonisjs/lucid/orm'
 import Project from '#models/project'
-import TemplateField from '#models/template_field'
+import TemplateField, { jsonConsume, jsonPrepare } from '#models/template_field'
+import { column } from '@adonisjs/lucid/orm'
 import Report from '#models/report'
 
 export default class ReportTemplate extends ReportTemplateSchema {
@@ -20,4 +21,7 @@ export default class ReportTemplate extends ReportTemplateSchema {
     foreignKey: 'templateId',
   })
   declare reports: HasMany<typeof Report>
+
+  @column({ prepare: jsonPrepare, consume: jsonConsume })
+  declare translations: Record<string, unknown> | null
 }

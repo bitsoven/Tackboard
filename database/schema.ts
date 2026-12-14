@@ -151,7 +151,15 @@ export class ReportFieldValueSchema extends BaseModel {
 }
 
 export class ReportTemplateSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'isDefault', 'name', 'projectId', 'updatedAt'] as const
+  static $columns = [
+    'createdAt',
+    'id',
+    'isDefault',
+    'name',
+    'projectId',
+    'translations',
+    'updatedAt',
+  ] as const
   $columns = ReportTemplateSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -163,6 +171,8 @@ export class ReportTemplateSchema extends BaseModel {
   declare name: string
   @column()
   declare projectId: number
+  @column()
+  declare translations: any | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -279,6 +289,7 @@ export class TemplateFieldSchema extends BaseModel {
     'reportTemplateId',
     'showIf',
     'sortOrder',
+    'translations',
     'type',
   ] as const
   $columns = TemplateFieldSchema.$columns
@@ -298,6 +309,8 @@ export class TemplateFieldSchema extends BaseModel {
   declare showIf: any | null
   @column()
   declare sortOrder: number
+  @column()
+  declare translations: any | null
   @column()
   declare type: string
 }

@@ -5,11 +5,16 @@ import TemplateField from '#models/template_field'
 import ProjectNotFoundException from '#exceptions/project_not_found_exception'
 import TemplateNotFoundException from '#exceptions/template_not_found_exception'
 import Project from '#models/project'
+import {
+  sanitizeFieldTranslations,
+  sanitizeTemplateTranslations,
+} from '#services/template_localization_service'
 
 export type CreateTemplatePayload = {
   name: string
   isDefault?: boolean
   is_default?: boolean
+  translations?: any
   fields?: Array<{
     key: string
     label: string
@@ -21,6 +26,7 @@ export type CreateTemplatePayload = {
     sort_order?: number
     showIf?: any
     show_if?: any
+    translations?: any
   }>
 }
 
@@ -28,6 +34,7 @@ export type UpdateTemplatePayload = {
   name?: string
   isDefault?: boolean
   is_default?: boolean
+  translations?: any
   fields?: Array<{
     key: string
     label: string
@@ -39,6 +46,7 @@ export type UpdateTemplatePayload = {
     sort_order?: number
     showIf?: any
     show_if?: any
+    translations?: any
   }>
 }
 
@@ -50,6 +58,7 @@ function normalizeFields(rawFields: CreateTemplatePayload['fields']): Array<{
   options: any
   sortOrder: number
   showIf: any
+  translations: any
 }> {
   if (!rawFields) return []
   return rawFields.map((f, idx) => ({
@@ -60,6 +69,7 @@ function normalizeFields(rawFields: CreateTemplatePayload['fields']): Array<{
     options: f.options ?? null,
     sortOrder: f.sortOrder ?? f.sort_order ?? idx,
     showIf: f.showIf ?? f.show_if ?? null,
+    translations: sanitizeFieldTranslations(f.translations),
   }))
 }
 
@@ -115,6 +125,7 @@ export default class ReportTemplateService {
           projectId,
           name: payload.name,
           isDefault,
+          translations: sanitizeTemplateTranslations(payload.translations),
         },
         { client: trx }
       )
@@ -131,6 +142,7 @@ export default class ReportTemplateService {
             options: field.options,
             sortOrder: field.sortOrder,
             showIf: field.showIf,
+            translations: field.translations,
           },
           { client: trx }
         )
@@ -160,6 +172,10 @@ export default class ReportTemplateService {
         template.name = payload.name
       }
 
+      if (payload.translations !== undefined) {
+        template.translations = sanitizeTemplateTranslations(payload.translations)
+      }
+
       await template.useTransaction(trx).save()
 
       if (payload.fields) {
@@ -179,6 +195,7 @@ export default class ReportTemplateService {
               options: field.options,
               sortOrder: field.sortOrder,
               showIf: field.showIf,
+              translations: field.translations,
             },
             { client: trx }
           )

@@ -39,11 +39,11 @@ export interface ShowIfCondition {
  * round-trip as raw strings. Serialize them to/from objects here so consumers
  * (the widget config API in particular) receive real structures.
  */
-function jsonPrepare(value: unknown) {
+export function jsonPrepare(value: unknown) {
   return value === null || value === undefined ? value : JSON.stringify(value)
 }
 
-function jsonConsume(value: unknown) {
+export function jsonConsume(value: unknown) {
   if (value === null || value === undefined) return value
   if (typeof value === 'string') {
     try {
@@ -66,6 +66,9 @@ export default class TemplateField extends TemplateFieldSchema {
 
   @column({ prepare: jsonPrepare, consume: jsonConsume })
   declare showIf: any | null
+
+  @column({ prepare: jsonPrepare, consume: jsonConsume })
+  declare translations: Record<string, unknown> | null
 
   get normalizedType(): TemplateFieldType {
     return this.type as TemplateFieldType

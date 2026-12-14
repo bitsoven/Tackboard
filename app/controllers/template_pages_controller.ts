@@ -61,6 +61,7 @@ export default class TemplatePagesController {
       projectId: template.projectId,
       name: template.name,
       isDefault: !!template.isDefault,
+      translations: template.translations ?? null,
       fields: (template as any).fields.map((f: any) => ({
         id: f.id,
         key: f.key,
@@ -70,6 +71,7 @@ export default class TemplatePagesController {
         options: typeof f.options === 'string' ? JSON.parse(f.options) : f.options,
         sortOrder: f.sortOrder,
         showIf: typeof f.showIf === 'string' ? JSON.parse(f.showIf) : f.showIf,
+        translations: f.translations ?? null,
       })),
     }
     return inertia.render(
@@ -91,7 +93,7 @@ export default class TemplatePagesController {
     if (!(await TeamService.canAccess(project.id, user.id, user.role))) {
       return response.forbidden({ message: 'Not authorized' })
     }
-    const payload = request.only(['name', 'isDefault', 'is_default', 'fields'])
+    const payload = request.only(['name', 'isDefault', 'is_default', 'translations', 'fields'])
     // Normalize fields from Inertia form (may be JSON string)
     if (typeof payload.fields === 'string') {
       try {
@@ -109,7 +111,7 @@ export default class TemplatePagesController {
     if (!(await TeamService.canAccess(project.id, user.id, user.role))) {
       return response.forbidden({ message: 'Not authorized' })
     }
-    const payload = request.only(['name', 'isDefault', 'is_default', 'fields'])
+    const payload = request.only(['name', 'isDefault', 'is_default', 'translations', 'fields'])
     if (typeof payload.fields === 'string') {
       try {
         payload.fields = JSON.parse(payload.fields)

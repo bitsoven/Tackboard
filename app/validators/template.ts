@@ -27,6 +27,7 @@ const templateFieldValidator = vine.object({
   sort_order: vine.number().optional(),
   showIf: vine.any().optional().nullable(),
   show_if: vine.any().optional().nullable(),
+  translations: vine.any().optional().nullable(),
 })
 
 export const createTemplateValidator = vine.compile(
@@ -34,6 +35,7 @@ export const createTemplateValidator = vine.compile(
     name: vine.string().trim().minLength(1).maxLength(255),
     isDefault: vine.boolean().optional(),
     is_default: vine.boolean().optional(),
+    translations: vine.any().optional().nullable(),
     fields: vine.array(templateFieldValidator).optional(),
   })
 )
@@ -43,6 +45,7 @@ export const updateTemplateValidator = vine.compile(
     name: vine.string().trim().minLength(1).maxLength(255).optional(),
     isDefault: vine.boolean().optional(),
     is_default: vine.boolean().optional(),
+    translations: vine.any().optional().nullable(),
     fields: vine.array(templateFieldValidator).optional(),
   })
 )

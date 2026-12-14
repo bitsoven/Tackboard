@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { inject } from '@adonisjs/core'
 import ApiKey from '#models/api_key'
 import ReportTemplateService from '#services/report_template_service'
-import ReportTemplateTransformer from '#transformers/report_template_transformer'
+import { localizeTemplateForWidget, normalizeLocale } from '#services/template_localization_service'
 
 @inject()
 export default class WidgetConfigController {
@@ -26,16 +26,21 @@ export default class WidgetConfigController {
       templates[0] ??
       (await this.templateService.getForWidget(project.id))
 
+    const locale = normalizeLocale(request.qs().locale ?? request.header('accept-language'))
+    const localized = templates.map((t) => localizeTemplateForWidget(t, locale))
+    const defaultLocalized = defaultTemplate
+      ? localizeTemplateForWidget(defaultTemplate, locale)
+      : null
+
     return response.json({
       data: {
+        locale,
         project: {
           name: project.name,
           requireEmailVerification: !!project.requireEmailVerification,
         },
-        template: defaultTemplate
-          ? new ReportTemplateTransformer(defaultTemplate as any).toObject()
-          : null,
-        templates: templates.map((t) => new ReportTemplateTransformer(t as any).toObject()),
+        template: defaultLocalized ?? localized[0] ?? null,
+        templates: localized,
       },
     })
   }

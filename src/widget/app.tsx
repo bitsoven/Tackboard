@@ -72,7 +72,7 @@ export function WidgetApp(props: WidgetAppProps) {
       void (async () => {
         setStatus('loading')
         try {
-          const cfg = await fetchConfig(apiBase, projectKey)
+          const cfg = await fetchConfig(apiBase, projectKey, i18n.locale)
           setConfig(cfg)
           if (cfg.templates && cfg.templates.length > 0) {
             const def = cfg.templates.find((t) => t.isDefault) ?? cfg.templates[0]

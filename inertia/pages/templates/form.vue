@@ -7,6 +7,23 @@ import AppShell from '~/layouts/app_shell.vue'
 
 defineOptions({ layout: AppShell })
 
+type Locale = 'fr' | 'es' | 'de'
+type ActiveLocale = 'en' | Locale
+
+type FieldTranslation = {
+  label: string
+  placeholder: string
+  choices: Record<string, string>
+}
+
+type FieldTranslations = Record<ActiveLocale, FieldTranslation>
+
+type TemplateTranslation = {
+  name: string
+}
+
+type TemplateTranslations = Record<ActiveLocale, TemplateTranslation>
+
 type TemplateFieldDraft = {
   _uid: string
   key: string
@@ -16,6 +33,7 @@ type TemplateFieldDraft = {
   options: any
   sortOrder: number
   choicesText?: string
+  translations: FieldTranslations
 }
 
 type TemplateProp = {
@@ -23,6 +41,7 @@ type TemplateProp = {
   projectId: number
   name: string
   isDefault: boolean
+  translations?: Partial<Record<Locale, { name?: string }>>
   fields: Array<{
     id: number
     key: string
@@ -31,8 +50,59 @@ type TemplateProp = {
     isRequired: boolean
     options: any
     sortOrder: number
+    translations?: Partial<
+      Record<Locale, { label?: string; placeholder?: string; choices?: Record<string, string> }>
+    >
   }>
 } | null
+
+const locales: Array<{ code: Locale; label: string }> = [
+  { code: 'fr', label: 'Français' },
+  { code: 'es', label: 'Español' },
+  { code: 'de', label: 'Deutsch' },
+]
+
+const languageTabs: Array<{ code: ActiveLocale; label: string }> = [
+  { code: 'en', label: 'Base (English)' },
+  ...locales,
+]
+
+function emptyFieldTranslations(
+  source?: Partial<
+    Record<Locale, { label?: string; placeholder?: string; choices?: Record<string, string> }>
+  >
+): FieldTranslations {
+  const result: FieldTranslations = {
+    en: { label: '', placeholder: '', choices: {} },
+    fr: { label: '', placeholder: '', choices: {} },
+    es: { label: '', placeholder: '', choices: {} },
+    de: { label: '', placeholder: '', choices: {} },
+  }
+  for (const { code } of locales) {
+    const t = source?.[code]
+    result[code] = {
+      label: t?.label ?? '',
+      placeholder: t?.placeholder ?? '',
+      choices: { ...(t?.choices ?? {}) },
+    }
+  }
+  return result
+}
+
+function emptyTemplateTranslations(
+  source?: Partial<Record<Locale, { name?: string }>>
+): TemplateTranslations {
+  const result: TemplateTranslations = {
+    en: { name: '' },
+    fr: { name: '' },
+    es: { name: '' },
+    de: { name: '' },
+  }
+  for (const { code } of locales) {
+    result[code] = { name: source?.[code]?.name ?? '' }
+  }
+  return result
+}
 
 const props = defineProps<{
   project: { id: number; name: string; slug: string }
@@ -60,6 +130,14 @@ const name = ref(props.template?.name ?? '')
 const isDefault = ref(props.template?.isDefault ?? false)
 const selectedIndex = ref<number | null>(null)
 const isDragging = ref(false)
+const activeLocale = ref<ActiveLocale>('en')
+const templateTranslations = ref<TemplateTranslations>(
+  emptyTemplateTranslations(props.template?.translations)
+)
+
+const activeLocaleLabel = computed(
+  () => languageTabs.find((tab) => tab.code === activeLocale.value)?.label ?? ''
+)
 
 function uid() {
   return Math.random().toString(36).slice(2, 9)
@@ -75,6 +153,7 @@ const fields = ref<TemplateFieldDraft[]>(
     options: f.options ?? {},
     sortOrder: f.sortOrder ?? idx,
     choicesText: Array.isArray(f.options?.choices) ? f.options.choices.join(', ') : '',
+    translations: emptyFieldTranslations(f.translations),
   }))
 )
 
@@ -88,10 +167,12 @@ if (fields.value.length === 0) {
     options: {},
     sortOrder: 0,
     choicesText: '',
+    translations: emptyFieldTranslations(),
   })
 }
 
 function addField() {
+  activeLocale.value = 'en'
   fields.value.push({
     _uid: uid(),
     key: `field_${fields.value.length + 1}`,
@@ -101,6 +182,7 @@ function addField() {
     options: {},
     sortOrder: fields.value.length,
     choicesText: '',
+    translations: emptyFieldTranslations(),
   })
 }
 
@@ -125,11 +207,54 @@ function selectField(idx: number) {
   if (!isDragging.value) selectedIndex.value = idx
 }
 
+function baseChoices(field: TemplateFieldDraft): string[] {
+  if (!['select', 'radio', 'checkbox'].includes(field.type)) return []
+  const text = field.choicesText ?? ''
+  if (text.trim()) {
+    return text
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  }
+  return Array.isArray(field.options?.choices) ? field.options.choices.map(String) : []
+}
+
+function serializeTemplateTranslations() {
+  const result: Record<string, { name: string }> = {}
+  for (const { code } of locales) {
+    const value = templateTranslations.value[code].name.trim()
+    if (value) result[code] = { name: value }
+  }
+  return result
+}
+
+function serializeFieldTranslations(field: TemplateFieldDraft) {
+  const result: Record<string, any> = {}
+  const choices = baseChoices(field)
+  for (const { code } of locales) {
+    const t = field.translations[code]
+    const entry: any = {}
+    const label = t.label.trim()
+    if (label) entry.label = label
+    const placeholder = t.placeholder.trim()
+    if (placeholder) entry.placeholder = placeholder
+    const localizedChoices: Record<string, string> = {}
+    for (const choice of choices) {
+      const localized = (t.choices?.[choice] ?? '').trim()
+      if (localized) localizedChoices[choice] = localized
+    }
+    if (Object.keys(localizedChoices).length) entry.choices = localizedChoices
+    if (Object.keys(entry).length) result[code] = entry
+  }
+  return result
+}
+
 function buildPayload() {
   syncSortOrder()
   return {
     name: name.value,
     isDefault: isDefault.value,
+    translations: serializeTemplateTranslations(),
     fields: fields.value.map((f) => {
       const opts: any = { ...(f.options ?? {}) }
       // Handle choices text for select/radio/checkbox
@@ -159,6 +284,7 @@ function buildPayload() {
         sort_order: rest.sortOrder,
         showIf: rest.showIf ?? null,
         show_if: rest.showIf ?? null,
+        translations: serializeFieldTranslations(f),
       }
     }),
   }
@@ -200,128 +326,218 @@ const hasErrors = computed(() => Object.keys(formErrors.value).length > 0)
 
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <div class="lg:col-span-3 bg-white border border-hairline rounded-xl p-5 space-y-4">
-        <div>
-          <label class="block text-sm font-medium mb-1">Template name</label>
-          <input
-            v-model="name"
-            class="w-full border border-hairline rounded-md px-3 py-2"
-            placeholder="Bug Report"
-          />
-        </div>
-
-        <label class="flex items-center gap-2.5 text-sm text-ink-900">
-          <input
-            v-model="isDefault"
-            type="checkbox"
-            class="h-4 w-4 rounded border-hairline text-accent focus:ring-accent focus:ring-2"
-          />
-          Set as default template for this project
-        </label>
-
-        <div class="flex items-center justify-between mt-6">
-          <h2 class="font-medium">Fields (drag to reorder)</h2>
+        <div class="flex flex-wrap items-center gap-1.5 border-b border-hairline pb-3">
           <button
+            v-for="tab in languageTabs"
+            :key="tab.code"
             type="button"
-            class="text-sm px-3 py-1 border border-hairline rounded-md bg-white hover:bg-surface text-ink-900"
-            @click="addField"
+            class="px-3 py-1.5 text-sm rounded-md border transition-colors"
+            :class="
+              activeLocale === tab.code
+                ? 'border-accent bg-status-bg font-medium text-ink-900'
+                : 'border-hairline bg-white text-ink-600 hover:bg-surface'
+            "
+            @click="activeLocale = tab.code"
           >
-            + Add field
+            {{ tab.label }}
           </button>
         </div>
 
-        <VueDraggableNext
-          v-model="fields"
-          handle=".drag-handle"
-          ghost-class="tb-ghost"
-          chosen-class="tb-chosen"
-          drag-class="tb-drag"
-          animation="200"
-          item-key="_uid"
-          class="space-y-3"
-          @start="onDragStart"
-          @end="onDragEnd"
-        >
-          <div
-            v-for="(field, idx) in fields"
-            :key="field._uid"
-            class="border rounded-lg p-3 bg-surface transition-all"
-            :class="[
-              selectedIndex === idx
-                ? 'ring-2 ring-accent border-accent bg-status-bg'
-                : 'border-hairline hover:border-hairline',
-              isDragging ? 'cursor-grabbing' : 'cursor-pointer',
-            ]"
-            @click="selectField(idx)"
+        <template v-if="activeLocale === 'en'">
+          <div>
+            <label class="block text-sm font-medium mb-1">Template name</label>
+            <input
+              v-model="name"
+              class="w-full border border-hairline rounded-md px-3 py-2"
+              placeholder="Bug Report"
+            />
+          </div>
+
+          <label class="flex items-center gap-2.5 text-sm text-ink-900">
+            <input
+              v-model="isDefault"
+              type="checkbox"
+              class="h-4 w-4 rounded border-hairline text-accent focus:ring-accent focus:ring-2"
+            />
+            Set as default template for this project
+          </label>
+
+          <div class="flex items-center justify-between mt-6">
+            <h2 class="font-medium">Fields (drag to reorder)</h2>
+            <button
+              type="button"
+              class="text-sm px-3 py-1 border border-hairline rounded-md bg-white hover:bg-surface text-ink-900"
+              @click="addField"
+            >
+              + Add field
+            </button>
+          </div>
+
+          <VueDraggableNext
+            v-model="fields"
+            handle=".drag-handle"
+            ghost-class="tb-ghost"
+            chosen-class="tb-chosen"
+            drag-class="tb-drag"
+            animation="200"
+            item-key="_uid"
+            class="space-y-3"
+            @start="onDragStart"
+            @end="onDragEnd"
           >
-            <div class="flex items-start gap-3">
-              <span
-                class="flex items-center justify-center h-6 w-6 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-600 shrink-0 mt-6"
-                >{{ idx + 1 }}</span
-              >
-              <span class="drag-handle cursor-move text-ink-300 mt-7 select-none">⋮⋮</span>
-              <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-medium text-ink-900">Key (a-z, _, 0-9)</label>
-                  <input
-                    v-model="field.key"
-                    class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                    placeholder="title"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-ink-900">Label</label>
-                  <input
-                    v-model="field.label"
-                    class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                    placeholder="Title"
-                  />
-                </div>
-                <div>
-                  <label class="block text-xs font-medium text-ink-900">Type</label>
-                  <select
-                    v-model="field.type"
-                    class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                  >
-                    <option v-for="t in fieldTypes" :key="t" :value="t">{{ t }}</option>
-                  </select>
-                </div>
-                <div class="flex items-end gap-2">
-                  <label class="flex items-center gap-1.5 text-sm text-ink-900 mt-4">
-                    <input
-                      v-model="field.isRequired"
-                      type="checkbox"
-                      class="h-4 w-4 rounded border-hairline text-accent focus:ring-accent focus:ring-2"
-                    />
-                    Required
-                  </label>
-                </div>
-
-                <div
-                  v-if="['select', 'radio', 'checkbox'].includes(field.type)"
-                  class="md:col-span-2"
+            <div
+              v-for="(field, idx) in fields"
+              :key="field._uid"
+              class="border rounded-lg p-3 bg-surface transition-all"
+              :class="[
+                selectedIndex === idx
+                  ? 'ring-2 ring-accent border-accent bg-status-bg'
+                  : 'border-hairline hover:border-hairline',
+                isDragging ? 'cursor-grabbing' : 'cursor-pointer',
+              ]"
+              @click="selectField(idx)"
+            >
+              <div class="flex items-start gap-3">
+                <span
+                  class="flex items-center justify-center h-6 w-6 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-600 shrink-0 mt-6"
+                  >{{ idx + 1 }}</span
                 >
-                  <label class="block text-xs font-medium text-ink-900"
-                    >Choices (comma-separated)</label
-                  >
-                  <input
-                    v-model="(field as any).choicesText"
-                    class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                    placeholder="low, medium, high"
-                  />
-                  <p class="text-xs text-ink-600 mt-1">Used for select / radio / multi-checkbox</p>
-                </div>
-
-                <div v-if="field.type === 'number'" class="md:col-span-2 flex gap-3">
-                  <div class="flex-1">
-                    <label class="block text-xs font-medium text-ink-900">Min</label>
+                <span class="drag-handle cursor-move text-ink-300 mt-7 select-none">⋮⋮</span>
+                <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-ink-900">Key (a-z, _, 0-9)</label>
                     <input
-                      :value="field.options?.min ?? ''"
+                      v-model="field.key"
+                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                      placeholder="title"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-900">Label</label>
+                    <input
+                      v-model="field.label"
+                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                      placeholder="Title"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-ink-900">Type</label>
+                    <select
+                      v-model="field.type"
+                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                    >
+                      <option v-for="t in fieldTypes" :key="t" :value="t">{{ t }}</option>
+                    </select>
+                  </div>
+                  <div class="flex items-end gap-2">
+                    <label class="flex items-center gap-1.5 text-sm text-ink-900 mt-4">
+                      <input
+                        v-model="field.isRequired"
+                        type="checkbox"
+                        class="h-4 w-4 rounded border-hairline text-accent focus:ring-accent focus:ring-2"
+                      />
+                      Required
+                    </label>
+                  </div>
+
+                  <div
+                    v-if="['select', 'radio', 'checkbox'].includes(field.type)"
+                    class="md:col-span-2"
+                  >
+                    <label class="block text-xs font-medium text-ink-900"
+                      >Choices (comma-separated)</label
+                    >
+                    <input
+                      v-model="(field as any).choicesText"
+                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                      placeholder="low, medium, high"
+                    />
+                    <p class="text-xs text-ink-600 mt-1">
+                      Used for select / radio / multi-checkbox
+                    </p>
+                  </div>
+
+                  <div v-if="field.type === 'number'" class="md:col-span-2 flex gap-3">
+                    <div class="flex-1">
+                      <label class="block text-xs font-medium text-ink-900">Min</label>
+                      <input
+                        :value="field.options?.min ?? ''"
+                        type="number"
+                        class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                        @input="
+                          field.options = {
+                            ...(field.options ?? {}),
+                            min:
+                              ($event.target as HTMLInputElement).value === ''
+                                ? undefined
+                                : Number(($event.target as HTMLInputElement).value),
+                          }
+                        "
+                      />
+                    </div>
+                    <div class="flex-1">
+                      <label class="block text-xs font-medium text-ink-900">Max</label>
+                      <input
+                        :value="field.options?.max ?? ''"
+                        type="number"
+                        class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                        @input="
+                          field.options = {
+                            ...(field.options ?? {}),
+                            max:
+                              ($event.target as HTMLInputElement).value === ''
+                                ? undefined
+                                : Number(($event.target as HTMLInputElement).value),
+                          }
+                        "
+                      />
+                    </div>
+                  </div>
+
+                  <div v-if="field.type === 'severity-scale'" class="md:col-span-2 flex gap-3">
+                    <div class="flex-1">
+                      <label class="block text-xs font-medium text-ink-900">Scale min</label>
+                      <input
+                        :value="field.options?.scaleMin ?? 1"
+                        type="number"
+                        class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                        @input="
+                          field.options = {
+                            ...(field.options ?? {}),
+                            scaleMin: Number(($event.target as HTMLInputElement).value),
+                          }
+                        "
+                      />
+                    </div>
+                    <div class="flex-1">
+                      <label class="block text-xs font-medium text-ink-900">Scale max</label>
+                      <input
+                        :value="field.options?.scaleMax ?? 5"
+                        type="number"
+                        class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                        @input="
+                          field.options = {
+                            ...(field.options ?? {}),
+                            scaleMax: Number(($event.target as HTMLInputElement).value),
+                          }
+                        "
+                      />
+                    </div>
+                  </div>
+
+                  <div v-if="['text', 'textarea'].includes(field.type)" class="md:col-span-2">
+                    <label class="block text-xs font-medium text-ink-900"
+                      >Max length (optional)</label
+                    >
+                    <input
+                      :value="field.options?.maxLength ?? ''"
                       type="number"
                       class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                      placeholder="500"
                       @input="
                         field.options = {
                           ...(field.options ?? {}),
-                          min:
+                          maxLength:
                             ($event.target as HTMLInputElement).value === ''
                               ? undefined
                               : Number(($event.target as HTMLInputElement).value),
@@ -329,87 +545,85 @@ const hasErrors = computed(() => Object.keys(formErrors.value).length > 0)
                       "
                     />
                   </div>
-                  <div class="flex-1">
-                    <label class="block text-xs font-medium text-ink-900">Max</label>
-                    <input
-                      :value="field.options?.max ?? ''"
-                      type="number"
-                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                      @input="
-                        field.options = {
-                          ...(field.options ?? {}),
-                          max:
-                            ($event.target as HTMLInputElement).value === ''
-                              ? undefined
-                              : Number(($event.target as HTMLInputElement).value),
-                        }
-                      "
-                    />
-                  </div>
                 </div>
-
-                <div v-if="field.type === 'severity-scale'" class="md:col-span-2 flex gap-3">
-                  <div class="flex-1">
-                    <label class="block text-xs font-medium text-ink-900">Scale min</label>
-                    <input
-                      :value="field.options?.scaleMin ?? 1"
-                      type="number"
-                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                      @input="
-                        field.options = {
-                          ...(field.options ?? {}),
-                          scaleMin: Number(($event.target as HTMLInputElement).value),
-                        }
-                      "
-                    />
-                  </div>
-                  <div class="flex-1">
-                    <label class="block text-xs font-medium text-ink-900">Scale max</label>
-                    <input
-                      :value="field.options?.scaleMax ?? 5"
-                      type="number"
-                      class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                      @input="
-                        field.options = {
-                          ...(field.options ?? {}),
-                          scaleMax: Number(($event.target as HTMLInputElement).value),
-                        }
-                      "
-                    />
-                  </div>
-                </div>
-
-                <div v-if="['text', 'textarea'].includes(field.type)" class="md:col-span-2">
-                  <label class="block text-xs font-medium text-ink-900"
-                    >Max length (optional)</label
-                  >
-                  <input
-                    :value="field.options?.maxLength ?? ''"
-                    type="number"
-                    class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
-                    placeholder="500"
-                    @input="
-                      field.options = {
-                        ...(field.options ?? {}),
-                        maxLength:
-                          ($event.target as HTMLInputElement).value === ''
-                            ? undefined
-                            : Number(($event.target as HTMLInputElement).value),
-                      }
-                    "
-                  />
-                </div>
+                <button
+                  type="button"
+                  class="text-sm text-red-600 hover:underline bg-transparent"
+                  @click="removeField(idx)"
+                >
+                  Remove
+                </button>
               </div>
-              <button
-                type="button"
-                class="text-sm text-red-600 hover:underline bg-transparent"
-                @click="removeField(idx)"
+            </div>
+          </VueDraggableNext>
+        </template>
+
+        <template v-else>
+          <div>
+            <label class="block text-sm font-medium mb-1">
+              Template name ({{ activeLocaleLabel }})
+            </label>
+            <input
+              v-model="templateTranslations[activeLocale].name"
+              class="w-full border border-hairline rounded-md px-3 py-2"
+              :placeholder="name || 'Bug Report'"
+            />
+            <p class="text-xs text-ink-600 mt-1">Base: {{ name || '—' }}</p>
+          </div>
+
+          <div v-if="fields.length === 0" class="text-sm text-ink-600 py-4 text-center">
+            No fields to translate — add a field on the Base tab.
+          </div>
+
+          <div
+            v-for="field in fields"
+            :key="field._uid"
+            class="border border-hairline rounded-lg p-3 bg-surface space-y-3"
+          >
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-medium text-ink-900">{{ field.label || field.key }}</span>
+              <span class="text-ink-600">({{ field.key }})</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink-900">
+                Label ({{ activeLocaleLabel }})
+              </label>
+              <input
+                v-model="field.translations[activeLocale].label"
+                class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                :placeholder="field.label || field.key"
+              />
+            </div>
+
+            <div v-if="['text', 'textarea'].includes(field.type) || field.options?.placeholder">
+              <label class="block text-xs font-medium text-ink-900">
+                Placeholder ({{ activeLocaleLabel }})
+              </label>
+              <input
+                v-model="field.translations[activeLocale].placeholder"
+                class="w-full border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                :placeholder="field.options?.placeholder || field.label"
+              />
+            </div>
+
+            <div v-if="baseChoices(field).length" class="space-y-2">
+              <p class="text-xs font-medium text-ink-900">Choices ({{ activeLocaleLabel }})</p>
+              <div
+                v-for="choice in baseChoices(field)"
+                :key="choice"
+                class="flex items-center gap-2"
               >
-                Remove
-              </button>
+                <span class="text-xs text-ink-600 flex-1 truncate">{{ choice }}</span>
+                <input
+                  v-model="field.translations[activeLocale].choices[choice]"
+                  class="flex-1 border border-hairline rounded-md px-3 py-2 text-sm bg-white"
+                  :placeholder="choice"
+                />
+              </div>
             </div>
           </div>
-        </VueDraggableNext>
+        </template>
 
         <div class="flex gap-3 pt-4">
           <button

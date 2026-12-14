@@ -9,6 +9,7 @@ export default class ReportTemplateTransformer extends BaseTransformer<ReportTem
       projectId: this.resource.projectId,
       name: this.resource.name,
       isDefault: this.resource.isDefault,
+      translations: (this.resource as any).translations ?? null,
       createdAt: this.resource.createdAt?.toISO() ?? null,
       updatedAt: this.resource.updatedAt?.toISO() ?? null,
       fields: fields
@@ -22,6 +23,7 @@ export default class ReportTemplateTransformer extends BaseTransformer<ReportTem
             options: f.options,
             sortOrder: f.sortOrder,
             showIf: f.showIf,
+            translations: f.translations ?? null,
           }))
         : undefined,
     }

@@ -11,6 +11,7 @@ export type WidgetFieldType =
 
 export interface WidgetFieldOptions {
   choices?: string[]
+  choiceLabels?: Record<string, string>
   placeholder?: string
   maxLength?: number
   minLength?: number
@@ -52,6 +53,7 @@ export interface WidgetProjectConfig {
 }
 
 export interface WidgetConfig {
+  locale?: string
   project: WidgetProjectConfig
   template: WidgetTemplate | null
   templates?: WidgetTemplate[]

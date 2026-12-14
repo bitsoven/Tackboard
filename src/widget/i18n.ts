@@ -19,6 +19,7 @@ const dictionaries: Record<string, Dict> = {
     'widget.pinHint': 'Click to select an element on the page that shows the problem',
     'widget.pin': 'Pick element on page',
     'widget.pinned': 'Pinned: {selector}',
+    'widget.pinClear': 'Clear pinned element',
     'widget.screenshot': 'Attach a screenshot',
     'widget.screenshotNote': 'A screenshot helps us see the issue in context.',
     'widget.screenshotHint': 'A screenshot of this page will be attached automatically.',
@@ -57,6 +58,7 @@ const dictionaries: Record<string, Dict> = {
     'widget.pinHint': 'Fija un elemento para resaltar qué está mal',
     'widget.pin': 'Elegir elemento',
     'widget.pinned': 'Fijado: {selector}',
+    'widget.pinClear': 'Quitar elemento fijado',
     'widget.screenshot': 'Adjuntar una captura',
     'widget.retry': 'Reintentar ahora',
     'widget.fieldRequired': 'Este campo es obligatorio',
@@ -90,6 +92,7 @@ const dictionaries: Record<string, Dict> = {
     'widget.pinHint': 'Element markieren, um das Problem hervorzuheben',
     'widget.pin': 'Element wählen',
     'widget.pinned': 'Markiert: {selector}',
+    'widget.pinClear': 'Markiertes Element entfernen',
     'widget.screenshot': 'Screenshot anhängen',
     'widget.retry': 'Jetzt erneut versuchen',
     'widget.fieldRequired': 'Dieses Feld ist erforderlich',
@@ -107,6 +110,46 @@ const dictionaries: Record<string, Dict> = {
     'widget.verifySent':
       'Wir haben eine Bestätigungs-E-Mail an {email} gesendet. Bitte prüfe dein Postfach und klicke auf den Link, um deinen Bericht zu bestätigen.',
   },
+  fr: {
+    'widget.title': 'Rédiger un rapport',
+    'widget.open': 'Rédiger un rapport',
+    'widget.close': 'Fermer',
+    'widget.submit': 'Envoyer le rapport',
+    'widget.sending': 'Envoi…',
+    'widget.success': 'Merci ! Votre rapport a été envoyé.',
+    'widget.error':
+      'Une erreur s’est produite. Nous réessaierons dès que vous serez de nouveau en ligne.',
+    'widget.emailLabel': 'Votre e-mail',
+    'widget.emailPlaceholder': 'vous@exemple.com',
+    'widget.emailRequired': 'L’e-mail est requis pour que nous puissions vous recontacter.',
+    'widget.titleLabel': 'Résumé',
+    'widget.titlePlaceholder': 'Bref résumé du problème',
+    'widget.pinHint': 'Cliquez pour sélectionner un élément de la page qui montre le problème',
+    'widget.pin': 'Choisir un élément sur la page',
+    'widget.pinned': 'Épinglé : {selector}',
+    'widget.pinClear': 'Retirer l’élément épinglé',
+    'widget.screenshot': 'Joindre une capture d’écran',
+    'widget.screenshotNote': 'Une capture d’écran nous aide à voir le problème dans son contexte.',
+    'widget.screenshotHint': 'Une capture d’écran de cette page sera jointe automatiquement.',
+    'widget.sectionDetails': 'Détails',
+    'widget.sectionContext': 'Contexte',
+    'widget.sectionScreenshot': 'Capture d’écran',
+    'widget.retry': 'Réessayer maintenant',
+    'widget.fieldRequired': 'Ce champ est obligatoire',
+    'widget.consentTitle': 'Capture d’écran haute fidélité',
+    'widget.consentBody':
+      'Trackboard demandera à partager votre écran pour une capture parfaite au pixel près. Vous pouvez refuser et nous utiliserons une capture standard à la place.',
+    'widget.consentAllow': 'Autoriser le partage d’écran',
+    'widget.consentDeny': 'Utiliser la capture standard',
+    'widget.captureModeLabel': 'Zone de capture',
+    'widget.captureModeVisible': 'Zone visible',
+    'widget.captureModeFullpage': 'Page entière',
+    'widget.captureModeElement': 'Élément épinglé',
+    'widget.screenshotTooLarge': 'Capture d’écran trop volumineuse, recompression…',
+    'widget.reportTypeLabel': 'Type de rapport',
+    'widget.verifySent':
+      'Nous avons envoyé un e-mail de confirmation à {email}. Veuillez vérifier votre boîte de réception et cliquer sur le lien pour vérifier votre rapport.',
+  },
 }
 
 export class I18n {
@@ -114,8 +157,8 @@ export class I18n {
   readonly locale: Locale
 
   constructor(locale: Locale = 'en') {
-    this.locale = locale
-    this.dict = dictionaries[locale] ?? dictionaries.en
+    this.locale = dictionaries[locale] ? locale : 'en'
+    this.dict = dictionaries[this.locale]
   }
 
   t(key: string, vars?: Record<string, string | number>): string {
@@ -130,7 +173,10 @@ export class I18n {
 }
 
 export function detectLocale(hint?: string): Locale {
-  if (hint && dictionaries[hint]) return hint
+  if (hint) {
+    const lang = hint.slice(0, 2).toLowerCase()
+    if (dictionaries[lang]) return lang
+  }
   if (typeof navigator !== 'undefined' && navigator.language) {
     const lang = navigator.language.slice(0, 2).toLowerCase()
     if (dictionaries[lang]) return lang

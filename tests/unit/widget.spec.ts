@@ -7,6 +7,7 @@ import { isCrossOrigin, proxyImageUrl } from '../../src/widget/screenshot.js'
 import { parseRequestTarget } from '../../src/widget/errors.js'
 import { enqueue, loadQueue, clearQueue, type ReportPayload } from '../../src/widget/submit.js'
 import { I18n, detectLocale } from '../../src/widget/i18n.js'
+import { fetchConfig } from '../../src/widget/config.js'
 
 class FakeElement {
   tagName: string
@@ -158,8 +159,45 @@ test.group('Widget | i18n', () => {
 
   test('detects locale from explicit hint and falls back to english', ({ assert }) => {
     assert.equal(detectLocale('de'), 'de')
-    assert.equal(detectLocale('fr'), 'en')
+    assert.equal(detectLocale('fr'), 'fr')
+    assert.equal(detectLocale('fr-FR'), 'fr')
+    assert.equal(detectLocale('pt-BR'), 'en')
     assert.equal(detectLocale(), 'en')
+  })
+
+  test('uses french dictionary and exposes resolved locale', ({ assert }) => {
+    const fr = new I18n('fr')
+    assert.equal(fr.locale, 'fr')
+    assert.equal(fr.t('widget.submit'), 'Envoyer le rapport')
+    assert.notEqual(fr.t('widget.submit'), new I18n('en').t('widget.submit'))
+    assert.include(fr.t('widget.verifySent', { email: 'a@b.fr' }), 'a@b.fr')
+    assert.equal(new I18n('xx').locale, 'en')
+  })
+
+  test('fetchConfig sends locale query param', async ({ assert }) => {
+    const origFetch = (global as any).fetch
+    let requestedUrl = ''
+    ;(global as any).fetch = async (url: string) => {
+      requestedUrl = url
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            locale: 'fr',
+            project: { name: 'Demo', requireEmailVerification: false },
+            template: null,
+          },
+        }),
+      }
+    }
+    try {
+      const config = await fetchConfig('https://api.test/', 'proj key', 'fr')
+      assert.equal(config.locale, 'fr')
+    } finally {
+      ;(global as any).fetch = origFetch
+    }
+    assert.equal(requestedUrl, 'https://api.test/api/public/widget/config?key=proj%20key&locale=fr')
   })
 })
 

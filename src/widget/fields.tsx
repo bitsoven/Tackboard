@@ -53,7 +53,7 @@ export function Field(props: FieldProps) {
           <option value="">—</option>
           {choices.map((c: string) => (
             <option value={c} selected={c === textValue(value)}>
-              {c}
+              {options.choiceLabels?.[c] ?? c}
             </option>
           ))}
         </select>
@@ -74,7 +74,7 @@ export function Field(props: FieldProps) {
                 checked={textValue(value) === c}
                 onChange={() => onChange(c)}
               />
-              <label for={`tb-${field.key}-${c}`}>{c}</label>
+              <label for={`tb-${field.key}-${c}`}>{options.choiceLabels?.[c] ?? c}</label>
             </div>
           ))}
         </div>
@@ -100,7 +100,7 @@ export function Field(props: FieldProps) {
                     onChange(next)
                   }}
                 />
-                <label for={`tb-${field.key}-${c}`}>{c}</label>
+                <label for={`tb-${field.key}-${c}`}>{options.choiceLabels?.[c] ?? c}</label>
               </div>
             ))}
           </div>

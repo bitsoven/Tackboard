@@ -25,7 +25,7 @@ under **Integrations → API Tokens**).
 | `data-project-key` | yes      | API key that ties submissions to a project.                             |
 | `src`              | yes      | URL of `widget.js` on your Trackboard domain.                           |
 | `data-api-base`    | no       | Override the API base URL (defaults to the `src` origin).               |
-| `data-locale`      | no       | Force a locale (`en`, `es`, `de`, …). Defaults to the browser language. |
+| `data-locale`      | no       | Force a locale (`en`, `fr`, `es`, `de`). Defaults to the browser language. |
 
 Example with options:
 
@@ -37,6 +37,29 @@ Example with options:
   data-locale="es"
 ></script>
 ```
+
+## Localized forms
+
+The widget automatically uses the visitor's browser language (`data-locale`
+overrides it). Two layers are localized:
+
+- **Widget chrome** (buttons, hints, errors): built into the widget for
+  `en`, `fr`, `es`, `de`.
+- **Form content** (template name, field labels, placeholders, option labels):
+  translated per project in the template editor under
+  **Projects → Templates → Edit → language tabs**. Anything without a
+  translation falls back to the base (English) text, field by field.
+
+`GET /api/public/widget/config?key=…&locale=fr` resolves the content
+server-side, so you can check what a French visitor receives:
+
+```bash
+curl "https://bugs.example.com/api/public/widget/config?key=tb_xxx&locale=fr"
+```
+
+Option values stay language-neutral (`low`, `medium`, …) — only their display
+labels are translated — so reports and webhooks remain comparable across
+languages.
 
 ##Allowed origins
 
