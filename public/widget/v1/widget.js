@@ -62,15 +62,15 @@ function _e() {
     W.length = _e.__r = 0;
   }
 }
-function Vt(e, t, n, r, o, i, l, s, u, c, f) {
+function Vt(e, t, n, r, o, i, l, s, u, c, m) {
   var g, a, d, h, _, x, N = r && r.__k || be, b = t.length;
-  for (u = wn(n, t, N, u, b), g = 0; g < b; g++) (d = n.__k[g]) != null && (a = d.__i != -1 && N[d.__i] || ge, d.__i = g, x = Ge(e, d, a, o, i, l, s, u, c, f), h = d.__e, d.ref && a.ref != d.ref && (a.ref && Ke(a.ref, null, d), f.push(d.ref, d.__c || h, d)), _ == null && h != null && (_ = h), 4 & d.__u ? (u = zt(d, u, e), a.__e && (a.__e = null)) : typeof d.type == "function" && x !== void 0 ? u = x : h && (u = h.nextSibling), d.__u &= -7);
+  for (u = wn(n, t, N, u, b), g = 0; g < b; g++) (d = n.__k[g]) != null && (a = d.__i != -1 && N[d.__i] || ge, d.__i = g, x = Ge(e, d, a, o, i, l, s, u, c, m), h = d.__e, d.ref && a.ref != d.ref && (a.ref && Ke(a.ref, null, d), m.push(d.ref, d.__c || h, d)), _ == null && h != null && (_ = h), 4 & d.__u ? (u = zt(d, u, e), a.__e && (a.__e = null)) : typeof d.type == "function" && x !== void 0 ? u = x : h && (u = h.nextSibling), d.__u &= -7);
   return n.__e = _, u;
 }
 function wn(e, t, n, r, o) {
-  var i, l, s, u, c, f = n.length, g = f, a = 0;
-  for (e.__k = new Array(o), i = 0; i < o; i++) (l = t[i]) != null && typeof l != "boolean" && typeof l != "function" ? (typeof l == "string" || typeof l == "number" || typeof l == "bigint" || l.constructor == String ? l = e.__k[i] = fe(null, l, null, null, null) : Ne(l) ? l = e.__k[i] = fe(ke, { children: l }, null, null, null) : l.constructor === void 0 && l.__b > 0 ? l = e.__k[i] = fe(l.type, l.props, l.key, l.ref ? l.ref : null, l.__v) : e.__k[i] = l, u = i + a, l.__ = e, l.__b = e.__b + 1, s = null, (c = l.__i = yn(l, n, u, g)) != -1 && (g--, (s = n[c]) && (s.__u |= 2)), s == null || s.__v == null ? (c == -1 && (o > f ? a-- : o < f && a++), typeof l.type != "function" && (l.__u |= 4)) : c != u && (c == u - 1 ? a-- : c == u + 1 ? a++ : (c > u ? a-- : a++, l.__u |= 4))) : e.__k[i] = null;
-  if (g) for (i = 0; i < f; i++) (s = n[i]) != null && (2 & s.__u) == 0 && (s.__e == r && (r = K(s)), Gt(s, s));
+  var i, l, s, u, c, m = n.length, g = m, a = 0;
+  for (e.__k = new Array(o), i = 0; i < o; i++) (l = t[i]) != null && typeof l != "boolean" && typeof l != "function" ? (typeof l == "string" || typeof l == "number" || typeof l == "bigint" || l.constructor == String ? l = e.__k[i] = fe(null, l, null, null, null) : Ne(l) ? l = e.__k[i] = fe(ke, { children: l }, null, null, null) : l.constructor === void 0 && l.__b > 0 ? l = e.__k[i] = fe(l.type, l.props, l.key, l.ref ? l.ref : null, l.__v) : e.__k[i] = l, u = i + a, l.__ = e, l.__b = e.__b + 1, s = null, (c = l.__i = yn(l, n, u, g)) != -1 && (g--, (s = n[c]) && (s.__u |= 2)), s == null || s.__v == null ? (c == -1 && (o > m ? a-- : o < m && a++), typeof l.type != "function" && (l.__u |= 4)) : c != u && (c == u - 1 ? a-- : c == u + 1 ? a++ : (c > u ? a-- : a++, l.__u |= 4))) : e.__k[i] = null;
+  if (g) for (i = 0; i < m; i++) (s = n[i]) != null && (2 & s.__u) == 0 && (s.__e == r && (r = K(s)), Gt(s, s));
   return r;
 }
 function zt(e, t, n) {
@@ -86,9 +86,9 @@ function zt(e, t, n) {
   return t;
 }
 function yn(e, t, n, r) {
-  var o, i, l, s = e.key, u = e.type, c = t[n], f = c != null && (2 & c.__u) == 0;
-  if (c === null && s == null || f && s == c.key && u == c.type) return n;
-  if (r > (f ? 1 : 0)) {
+  var o, i, l, s = e.key, u = e.type, c = t[n], m = c != null && (2 & c.__u) == 0;
+  if (c === null && s == null || m && s == c.key && u == c.type) return n;
+  if (r > (m ? 1 : 0)) {
     for (o = n - 1, i = n + 1; o >= 0 || i < t.length; ) if ((c = t[l = o >= 0 ? o-- : i++]) != null && (2 & c.__u) == 0 && s == c.key && u == c.type) return l;
   }
   return -1;
@@ -125,13 +125,13 @@ function mt(e) {
   };
 }
 function Ge(e, t, n, r, o, i, l, s, u, c) {
-  var f, g, a, d, h, _, x, N, b, R, B, F, H, re, I, J, A = t.type;
+  var m, g, a, d, h, _, x, N, b, R, B, F, H, re, I, J, A = t.type;
   if (t.constructor !== void 0) return null;
-  128 & n.__u && (u = !!(32 & n.__u), i = [s = t.__e = n.__e]), (f = y.__b) && f(t);
+  128 & n.__u && (u = !!(32 & n.__u), i = [s = t.__e = n.__e]), (m = y.__b) && m(t);
   e: if (typeof A == "function") {
     g = l.length;
     try {
-      if (b = t.props, R = A.prototype && A.prototype.render, B = (f = A.contextType) && r[f.__c], F = f ? B ? B.props.value : f.__ : r, n.__c ? N = (a = t.__c = n.__c).__ = a.__E : (R ? t.__c = a = new A(b, F) : (t.__c = a = new me(b, F), a.constructor = A, a.render = Nn), B && B.sub(a), a.state || (a.state = {}), a.__n = r, d = a.__d = !0, a.__h = [], a._sb = []), R && a.__s == null && (a.__s = a.state), R && A.getDerivedStateFromProps != null && (a.__s == a.state && (a.__s = j({}, a.__s)), j(a.__s, A.getDerivedStateFromProps(b, a.__s))), h = a.props, _ = a.state, a.__v = t, d) R && A.getDerivedStateFromProps == null && a.componentWillMount != null && a.componentWillMount(), R && a.componentDidMount != null && a.__h.push(a.componentDidMount);
+      if (b = t.props, R = A.prototype && A.prototype.render, B = (m = A.contextType) && r[m.__c], F = m ? B ? B.props.value : m.__ : r, n.__c ? N = (a = t.__c = n.__c).__ = a.__E : (R ? t.__c = a = new A(b, F) : (t.__c = a = new me(b, F), a.constructor = A, a.render = Nn), B && B.sub(a), a.state || (a.state = {}), a.__n = r, d = a.__d = !0, a.__h = [], a._sb = []), R && a.__s == null && (a.__s = a.state), R && A.getDerivedStateFromProps != null && (a.__s == a.state && (a.__s = j({}, a.__s)), j(a.__s, A.getDerivedStateFromProps(b, a.__s))), h = a.props, _ = a.state, a.__v = t, d) R && A.getDerivedStateFromProps == null && a.componentWillMount != null && a.componentWillMount(), R && a.componentDidMount != null && a.__h.push(a.componentDidMount);
       else {
         if (R && A.getDerivedStateFromProps == null && b !== h && a.componentWillReceiveProps != null && a.componentWillReceiveProps(b, F), t.__v == n.__v || !a.__e && a.shouldComponentUpdate != null && a.shouldComponentUpdate(b, a.__s, F) === !1) {
           t.__v != n.__v && (a.props = b, a.state = a.__s, a.__d = !1), t.__e = n.__e, t.__k = n.__k, t.__k.some(function(U) {
@@ -143,11 +143,11 @@ function Ge(e, t, n, r, o, i, l, s, u, c) {
           a.componentDidUpdate(h, _, x);
         });
       }
-      if (a.context = F, a.props = b, a.__P = e, a.__e = !1, H = y.__r, re = 0, R) a.state = a.__s, a.__d = !1, H && H(t), f = a.render(a.props, a.state, a.context), be.push.apply(a.__h, a._sb), a._sb = [];
+      if (a.context = F, a.props = b, a.__P = e, a.__e = !1, H = y.__r, re = 0, R) a.state = a.__s, a.__d = !1, H && H(t), m = a.render(a.props, a.state, a.context), be.push.apply(a.__h, a._sb), a._sb = [];
       else do
-        a.__d = !1, H && H(t), f = a.render(a.props, a.state, a.context), a.state = a.__s;
+        a.__d = !1, H && H(t), m = a.render(a.props, a.state, a.context), a.state = a.__s;
       while (a.__d && ++re < 25);
-      a.state = a.__s, a.getChildContext != null && (r = j(j({}, r), a.getChildContext())), R && !d && a.getSnapshotBeforeUpdate != null && (x = a.getSnapshotBeforeUpdate(h, _)), I = f != null && f.type === ke && f.key == null ? Ot(f.props.children) : f, s = Vt(e, Ne(I) ? I : [I], t, n, r, o, i, l, s, u, c), a.base = t.__e, t.__u &= -161, a.__h.length && l.push(a), N && (a.__E = a.__ = null);
+      a.state = a.__s, a.getChildContext != null && (r = j(j({}, r), a.getChildContext())), R && !d && a.getSnapshotBeforeUpdate != null && (x = a.getSnapshotBeforeUpdate(h, _)), I = m != null && m.type === ke && m.key == null ? Ot(m.props.children) : m, s = Vt(e, Ne(I) ? I : [I], t, n, r, o, i, l, s, u, c), a.base = t.__e, t.__u &= -161, a.__h.length && l.push(a), N && (a.__E = a.__ = null);
     } catch (U) {
       if (l.length = g, t.__v = null, u || i != null) {
         if (U.then) {
@@ -158,7 +158,7 @@ function Ge(e, t, n, r, o, i, l, s, u, c) {
       t.__k == null && (t.__k = n.__k || []), U.then || Wt(t), y.__e(U, t, n);
     }
   } else i == null && t.__v == n.__v ? (t.__k = n.__k, t.__e = n.__e) : s = t.__e = xn(n.__e, t, n, r, o, i, l, u, c);
-  return (f = y.diffed) && f(t), 128 & t.__u ? void 0 : s;
+  return (m = y.diffed) && m(t), 128 & t.__u ? void 0 : s;
 }
 function Wt(e) {
   e && (e.__c && (e.__c.__e = !0), e.__k && e.__k.some(Wt));
@@ -179,7 +179,7 @@ function Ot(e) {
   return typeof e != "object" || e == null || e.__b > 0 ? e : Ne(e) ? e.map(Ot) : e.constructor !== void 0 ? null : j({}, e);
 }
 function xn(e, t, n, r, o, i, l, s, u) {
-  var c, f, g, a, d, h, _, x = n.props || ge, N = t.props, b = t.type;
+  var c, m, g, a, d, h, _, x = n.props || ge, N = t.props, b = t.type;
   if (b == "svg" ? o = "http://www.w3.org/2000/svg" : b == "math" ? o = "http://www.w3.org/1998/Math/MathML" : o || (o = "http://www.w3.org/1999/xhtml"), i != null) {
     for (c = 0; c < i.length; c++) if ((d = i[c]) && "setAttribute" in d == !!b && (b ? d.localName == b : d.nodeType == 3)) {
       e = d, i[c] = null;
@@ -194,8 +194,8 @@ function xn(e, t, n, r, o, i, l, s, u) {
   else {
     if (i = b == "textarea" && N.defaultValue != null ? null : i && xe.call(e.childNodes), !s && i != null) for (x = {}, c = 0; c < e.attributes.length; c++) x[(d = e.attributes[c]).name] = d.value;
     for (c in x) d = x[c], c == "dangerouslySetInnerHTML" ? g = d : c == "children" || c in N || c == "value" && "defaultValue" in N || c == "checked" && "defaultChecked" in N || ce(e, c, null, d, o);
-    for (c in N) d = N[c], c == "children" ? a = d : c == "dangerouslySetInnerHTML" ? f = d : c == "value" ? h = d : c == "checked" ? _ = d : s && typeof d != "function" || x[c] === d || ce(e, c, d, x[c], o);
-    if (f) s || g && (f.__html == g.__html || f.__html == e.innerHTML) || (e.innerHTML = f.__html), t.__k = [];
+    for (c in N) d = N[c], c == "children" ? a = d : c == "dangerouslySetInnerHTML" ? m = d : c == "value" ? h = d : c == "checked" ? _ = d : s && typeof d != "function" || x[c] === d || ce(e, c, d, x[c], o);
+    if (m) s || g && (m.__html == g.__html || m.__html == e.innerHTML) || (e.innerHTML = m.__html), t.__k = [];
     else if (g && (e.innerHTML = ""), Vt(t.type == "template" ? e.content : e, Ne(a) ? a : [a], t, n, r, b == "foreignObject" ? "http://www.w3.org/1999/xhtml" : o, i, l, i ? i[0] : n.__k && K(n, 0), s, u), i != null) for (c = i.length; c--; ) Oe(i[c]);
     s && b != "textarea" || (c = "value", b == "progress" && h == null ? e.removeAttribute("value") : h != null && (h !== e[c] || b == "progress" && !h || b == "option" && h != x[c]) && ce(e, c, h, x[c], o), c = "checked", _ != null && _ != e[c] && ce(e, c, _, x[c], o));
   }
@@ -268,25 +268,25 @@ function En(e, t, n) {
   }], r.__c = E, !E.__f)) {
     var o = function(s, u, c) {
       if (!r.__c.__H) return !0;
-      var f = !1, g = r.__c.props !== s;
+      var m = !1, g = r.__c.props !== s;
       if (r.__c.__H.__.some(function(d) {
         if (d.__N) {
-          f = !0;
+          m = !0;
           var h = d.__[0];
           d.__ = d.__N, d.__N = void 0, h !== d.__[0] && (g = !0);
         }
       }), i) {
         var a = i.call(this, s, u, c);
-        return f ? a || g : a;
+        return m ? a || g : a;
       }
-      return !f || g;
+      return !m || g;
     };
     E.__f = !0;
     var i = E.shouldComponentUpdate, l = E.componentWillUpdate;
     E.componentWillUpdate = function(s, u, c) {
       if (this.__e) {
-        var f = i;
-        i = void 0, o(s, u, c), i = f;
+        var m = i;
+        i = void 0, o(s, u, c), i = m;
       }
       l && l.call(this, s, u, c);
     }, E.shouldComponentUpdate = o;
@@ -409,14 +409,14 @@ function Ln(e, t) {
   };
 }
 function An() {
-  const e = [], t = console.error, n = (...f) => {
+  const e = [], t = console.error, n = (...m) => {
     e.push({
       kind: "console",
-      message: f.map(He).join(" "),
+      message: m.map(He).join(" "),
       timestamp: Date.now()
-    }), t.apply(console, f);
-  }, r = (f) => {
-    const g = typeof Element != "undefined" && f.target instanceof Element ? f.target : null;
+    }), t.apply(console, m);
+  }, r = (m) => {
+    const g = typeof Element != "undefined" && m.target instanceof Element ? m.target : null;
     if (g) {
       const d = g;
       e.push({
@@ -426,29 +426,29 @@ function An() {
       });
       return;
     }
-    const a = f;
+    const a = m;
     e.push({
       kind: "window",
       message: a.message,
       timestamp: Date.now(),
       detail: a.filename ? `${a.filename}:${a.lineno}` : void 0
     });
-  }, o = (f) => {
+  }, o = (m) => {
     e.push({
       kind: "console",
-      message: Tn(f),
+      message: Tn(m),
       timestamp: Date.now(),
-      detail: f.sourceFile ? `${f.sourceFile}:${f.lineNumber}` : void 0
+      detail: m.sourceFile ? `${m.sourceFile}:${m.lineNumber}` : void 0
     });
-  }, i = (f) => {
+  }, i = (m) => {
     e.push({
       kind: "unhandledrejection",
-      message: He(f.reason),
+      message: He(m.reason),
       timestamp: Date.now()
     });
-  }, l = window.fetch.bind(window), s = (f, g) => {
-    const a = Ln(f, g);
-    return l(f, g).then((d) => (d.ok || e.push({
+  }, l = window.fetch.bind(window), s = (m, g) => {
+    const a = Ln(m, g);
+    return l(m, g).then((d) => (d.ok || e.push({
       kind: "network",
       message: `HTTP ${d.status} for ${a.method} ${a.url}`,
       timestamp: Date.now()
@@ -459,20 +459,20 @@ function An() {
         timestamp: Date.now()
       }), d;
     });
-  }, u = XMLHttpRequest.prototype.open, c = function(f, g, ...a) {
+  }, u = XMLHttpRequest.prototype.open, c = function(m, g, ...a) {
     const d = typeof g == "string" ? g : g.toString();
     (() => {
       const b = () => {
         this.readyState === 4 && this.status >= 400 && e.push({
           kind: "network",
-          message: `XHR ${f.toUpperCase()} ${d} -> ${this.status}`,
+          message: `XHR ${m.toUpperCase()} ${d} -> ${this.status}`,
           timestamp: Date.now()
         });
       };
       this.addEventListener("readystatechange", b);
     })();
     const _ = a[0] === void 0 ? !0 : a[0], x = a[1], N = a[2];
-    return u.call(this, f, g, _, x, N);
+    return u.call(this, m, g, _, x, N);
   };
   return console.error = n, window.fetch = s, XMLHttpRequest.prototype.open = c, window.addEventListener("error", r, !0), window.addEventListener("unhandledrejection", i), window.addEventListener("securitypolicyviolation", o), {
     getErrors() {
@@ -689,8 +689,8 @@ function rr(e, t) {
 }
 function ir(e, t) {
   if (L(e, HTMLSelectElement)) {
-    const r = Array.from(t.children).find((o) => e.value === o.getAttribute("value"));
-    r && r.setAttribute("selected", "");
+    const n = Array.from(t.children).find((r) => e.value === r.getAttribute("value"));
+    n && n.setAttribute("selected", "");
   }
 }
 function or(e, t) {
@@ -842,19 +842,19 @@ async function br(e, t) {
       V(o.cssRules || []).forEach((i, l) => {
         if (i.type === CSSRule.IMPORT_RULE) {
           let s = l + 1;
-          const u = i.href, c = Ct(u).then((f) => Rt(f, t)).then((f) => $t(f).forEach((g) => {
+          const u = Ct(i.href).then((c) => Rt(c, t)).then((c) => $t(c).forEach((m) => {
             try {
-              o.insertRule(g, g.startsWith("@import") ? s += 1 : o.cssRules.length);
-            } catch (a) {
+              o.insertRule(m, m.startsWith("@import") ? s += 1 : o.cssRules.length);
+            } catch (g) {
               console.error("Error inserting rule from remote css", {
-                rule: g,
-                error: a
+                rule: m,
+                error: g
               });
             }
-          })).catch((f) => {
-            console.error("Error loading remote css", f.toString());
+          })).catch((c) => {
+            console.error("Error loading remote css", c.toString());
           });
-          r.push(c);
+          r.push(u);
         }
       });
     } catch (i) {
@@ -902,8 +902,8 @@ async function xr(e, t = {}) {
   return await yr(o, t), await rn(o, t), gr(o, t), await jn(o, n, r);
 }
 async function Nr(e, t = {}) {
-  const { width: n, height: r } = Jt(e, t), o = await xr(e, t), i = await ye(o), l = document.createElement("canvas"), s = l.getContext("2d"), u = t.pixelRatio || Hn(), c = t.canvasWidth || n, f = t.canvasHeight || r;
-  return l.width = c * u, l.height = f * u, t.skipAutoScale || Un(l), l.style.width = `${c}`, l.style.height = `${f}`, t.backgroundColor && (s.fillStyle = t.backgroundColor, s.fillRect(0, 0, l.width, l.height)), s.drawImage(i, 0, 0, l.width, l.height), l;
+  const { width: n, height: r } = Jt(e, t), o = await xr(e, t), i = await ye(o), l = document.createElement("canvas"), s = l.getContext("2d"), u = t.pixelRatio || Hn(), c = t.canvasWidth || n, m = t.canvasHeight || r;
+  return l.width = c * u, l.height = m * u, t.skipAutoScale || Un(l), l.style.width = `${c}`, l.style.height = `${m}`, t.backgroundColor && (s.fillStyle = t.backgroundColor, s.fillRect(0, 0, l.width, l.height)), s.drawImage(i, 0, 0, l.width, l.height), l;
 }
 async function kr(e, t = {}) {
   return (await Nr(e, t)).toDataURL();
@@ -1157,7 +1157,7 @@ function qr(e) {
   };
 }
 var jr = 0;
-function m(e, t, n, r, o, i) {
+function f(e, t, n, r, o, i) {
   t || (t = {});
   var l, s, u = t;
   if ("ref" in u) for (s in u = {}, t) s == "ref" ? l = t[s] : u[s] = t[s];
@@ -1190,10 +1190,10 @@ function Vr(e) {
 }
 function zr(e) {
   var t;
-  const { field: n, value: r, error: o, onChange: i } = e, l = (t = n.options) !== null && t !== void 0 ? t : {}, s = /* @__PURE__ */ m("label", {
+  const { field: n, value: r, error: o, onChange: i } = e, l = (t = n.options) !== null && t !== void 0 ? t : {}, s = /* @__PURE__ */ f("label", {
     class: "tb-label",
     for: `tb-${n.key}`,
-    children: [n.label, n.isRequired && /* @__PURE__ */ m("span", {
+    children: [n.label, n.isRequired && /* @__PURE__ */ f("span", {
       class: "tb-req",
       children: " *"
     }, void 0, !1, {
@@ -1209,7 +1209,7 @@ function zr(e) {
   let u;
   switch (n.type) {
     case "textarea":
-      u = /* @__PURE__ */ m("textarea", {
+      u = /* @__PURE__ */ f("textarea", {
         id: `tb-${n.key}`,
         class: "tb-textarea",
         placeholder: l.placeholder,
@@ -1225,12 +1225,12 @@ function zr(e) {
     case "select": {
       var c;
       const a = (c = l.choices) !== null && c !== void 0 ? c : [];
-      u = /* @__PURE__ */ m("select", {
+      u = /* @__PURE__ */ f("select", {
         id: `tb-${n.key}`,
         class: "tb-select",
         value: Y(r),
         onChange: (d) => i(d.target.value),
-        children: [/* @__PURE__ */ m("option", {
+        children: [/* @__PURE__ */ f("option", {
           value: "",
           children: "—"
         }, void 0, !1, {
@@ -1239,7 +1239,7 @@ function zr(e) {
           columnNumber: 11
         }, this), a.map((d) => {
           var h, _;
-          return /* @__PURE__ */ m("option", {
+          return /* @__PURE__ */ f("option", {
             value: d,
             selected: d === Y(r),
             children: (h = (_ = l.choiceLabels) === null || _ === void 0 ? void 0 : _[d]) !== null && h !== void 0 ? h : d
@@ -1257,13 +1257,13 @@ function zr(e) {
       break;
     }
     case "radio": {
-      var f;
-      const a = (f = l.choices) !== null && f !== void 0 ? f : [];
-      u = /* @__PURE__ */ m("div", { children: a.map((d) => {
+      var m;
+      const a = (m = l.choices) !== null && m !== void 0 ? m : [];
+      u = /* @__PURE__ */ f("div", { children: a.map((d) => {
         var h, _;
-        return /* @__PURE__ */ m("div", {
+        return /* @__PURE__ */ f("div", {
           class: "tb-radio",
-          children: [/* @__PURE__ */ m("input", {
+          children: [/* @__PURE__ */ f("input", {
             type: "radio",
             id: `tb-${n.key}-${d}`,
             name: `tb-${n.key}`,
@@ -1274,7 +1274,7 @@ function zr(e) {
             fileName: k,
             lineNumber: 69,
             columnNumber: 15
-          }, this), /* @__PURE__ */ m("label", {
+          }, this), /* @__PURE__ */ f("label", {
             for: `tb-${n.key}-${d}`,
             children: (h = (_ = l.choiceLabels) === null || _ === void 0 ? void 0 : _[d]) !== null && h !== void 0 ? h : d
           }, void 0, !1, {
@@ -1299,11 +1299,11 @@ function zr(e) {
       const a = (g = l.choices) !== null && g !== void 0 ? g : [];
       if (a.length > 0) {
         const d = Array.isArray(r) ? r : [];
-        u = /* @__PURE__ */ m("div", { children: a.map((h) => {
+        u = /* @__PURE__ */ f("div", { children: a.map((h) => {
           var _, x;
-          return /* @__PURE__ */ m("div", {
+          return /* @__PURE__ */ f("div", {
             class: "tb-check",
-            children: [/* @__PURE__ */ m("input", {
+            children: [/* @__PURE__ */ f("input", {
               type: "checkbox",
               id: `tb-${n.key}-${h}`,
               value: h,
@@ -1316,7 +1316,7 @@ function zr(e) {
               fileName: k,
               lineNumber: 92,
               columnNumber: 17
-            }, this), /* @__PURE__ */ m("label", {
+            }, this), /* @__PURE__ */ f("label", {
               for: `tb-${n.key}-${h}`,
               children: (_ = (x = l.choiceLabels) === null || x === void 0 ? void 0 : x[h]) !== null && _ !== void 0 ? _ : h
             }, void 0, !1, {
@@ -1334,9 +1334,9 @@ function zr(e) {
           lineNumber: 89,
           columnNumber: 11
         }, this);
-      } else u = /* @__PURE__ */ m("div", {
+      } else u = /* @__PURE__ */ f("div", {
         class: "tb-check",
-        children: /* @__PURE__ */ m("input", {
+        children: /* @__PURE__ */ f("input", {
           type: "checkbox",
           id: `tb-${n.key}`,
           checked: Vr(r),
@@ -1354,7 +1354,7 @@ function zr(e) {
       break;
     }
     case "number":
-      u = /* @__PURE__ */ m("input", {
+      u = /* @__PURE__ */ f("input", {
         id: `tb-${n.key}`,
         class: "tb-input",
         type: "number",
@@ -1369,7 +1369,7 @@ function zr(e) {
       }, this);
       break;
     case "date":
-      u = /* @__PURE__ */ m("input", {
+      u = /* @__PURE__ */ f("input", {
         id: `tb-${n.key}`,
         class: "tb-input",
         type: "date",
@@ -1382,7 +1382,7 @@ function zr(e) {
       }, this);
       break;
     case "file":
-      u = /* @__PURE__ */ m("input", {
+      u = /* @__PURE__ */ f("input", {
         id: `tb-${n.key}`,
         class: "tb-input",
         type: "file",
@@ -1397,9 +1397,9 @@ function zr(e) {
     case "severity-scale": {
       const a = typeof l.scaleMin == "number" ? l.scaleMin : 1, d = typeof l.scaleMax == "number" ? l.scaleMax : 5, h = [];
       for (let _ = a; _ <= d; _++) h.push(_);
-      u = /* @__PURE__ */ m("div", {
+      u = /* @__PURE__ */ f("div", {
         class: "tb-scale",
-        children: h.map((_) => /* @__PURE__ */ m("button", {
+        children: h.map((_) => /* @__PURE__ */ f("button", {
           type: "button",
           class: Number(r) === _ ? "active" : "",
           onClick: () => i(_),
@@ -1417,7 +1417,7 @@ function zr(e) {
       break;
     }
     default:
-      u = /* @__PURE__ */ m("input", {
+      u = /* @__PURE__ */ f("input", {
         id: `tb-${n.key}`,
         class: "tb-input",
         type: "text",
@@ -1431,12 +1431,12 @@ function zr(e) {
         columnNumber: 9
       }, this);
   }
-  return /* @__PURE__ */ m("div", {
+  return /* @__PURE__ */ f("div", {
     class: "tb-field",
     children: [
       s,
       u,
-      o && /* @__PURE__ */ m("div", {
+      o && /* @__PURE__ */ f("div", {
         class: "tb-error",
         children: o
       }, void 0, !1, {
@@ -1460,7 +1460,7 @@ function ln(e, t) {
 }
 function Br(e) {
   const t = e.fields.filter((n) => !Wr.includes(n.key) && ln(n, e.values));
-  return /* @__PURE__ */ m("div", { children: t.map((n) => /* @__PURE__ */ m(zr, {
+  return /* @__PURE__ */ f("div", { children: t.map((n) => /* @__PURE__ */ f(zr, {
     field: n,
     value: e.values[n.key],
     error: e.errors[n.key],
@@ -1530,7 +1530,7 @@ function Qr(e) {
 }
 function Zr(e) {
   var t, n, r, o, i, l;
-  const { apiBase: s, projectKey: u, i18n: c } = e, [f, g] = C(!1), [a, d] = C("idle"), [h, _] = C(null), [x, N] = C(null), [b, R] = C({}), [B, F] = C({}), [H, re] = C(""), [I, J] = C(""), [A, U] = C(null), [Qe, Se] = C(null), [X, Ze] = C(null), [et, Ce] = C(!1), [tt, O] = C(null), [nt, ie] = C(null), [sn, oe] = C(null), Re = (t = e.captureMode) !== null && t !== void 0 ? t : "fullpage", le = !!e.highFidelity, [rt, ae] = C(!1), se = (n = h == null ? void 0 : h.templates) !== null && n !== void 0 ? n : h != null && h.template ? [h.template] : [], D = (r = (o = (i = se.find((v) => v.id === sn)) !== null && i !== void 0 ? i : h == null ? void 0 : h.template) !== null && o !== void 0 ? o : se[0]) !== null && r !== void 0 ? r : null, z = yt(null), q = yt(null);
+  const { apiBase: s, projectKey: u, i18n: c } = e, [m, g] = C(!1), [a, d] = C("idle"), [h, _] = C(null), [x, N] = C(null), [b, R] = C({}), [B, F] = C({}), [H, re] = C(""), [I, J] = C(""), [A, U] = C(null), [Qe, Se] = C(null), [X, Ze] = C(null), [et, Ce] = C(!1), [tt, O] = C(null), [nt, ie] = C(null), [sn, oe] = C(null), Re = (t = e.captureMode) !== null && t !== void 0 ? t : "fullpage", le = !!e.highFidelity, [rt, ae] = C(!1), se = (n = h == null ? void 0 : h.templates) !== null && n !== void 0 ? n : h != null && h.template ? [h.template] : [], D = (r = (o = (i = se.find((v) => v.id === sn)) !== null && i !== void 0 ? i : h == null ? void 0 : h.template) !== null && o !== void 0 ? o : se[0]) !== null && r !== void 0 ? r : null, z = yt(null), q = yt(null);
   Ie(() => {
     z.current || (z.current = An()), h === null && a !== "loading" && a !== "error" && (async () => {
       d("loading");
@@ -1550,11 +1550,11 @@ function Zr(e) {
     var v, w;
     (v = z.current) === null || v === void 0 || v.stop(), (w = q.current) === null || w === void 0 || w.call(q);
   }, []), Ie(() => {
-    if (f && le && Z() && !pe()) try {
+    if (m && le && Z() && !pe()) try {
       localStorage.getItem("trackboard:high-fidelity-consent") === null && ae(!0);
     } catch {
     }
-  }, [f, le]);
+  }, [m, le]);
   const cn = () => {
     Tt(!0), ae(!1);
   }, un = () => {
@@ -1645,21 +1645,21 @@ function Zr(e) {
       console.error("[trackboard] report submit failed", ct), d("error"), ie(null), O(ct.status === 422 ? c.t("widget.fieldRequired") : c.t("widget.error"));
     }
   };
-  return f ? /* @__PURE__ */ m("div", {
+  return m ? /* @__PURE__ */ f("div", {
     class: `tb-root${et ? " tb-pin-active" : ""}`,
-    children: /* @__PURE__ */ m("div", {
+    children: /* @__PURE__ */ f("div", {
       class: "tb-panel",
       children: [
-        /* @__PURE__ */ m("div", {
+        /* @__PURE__ */ f("div", {
           class: "tb-header",
-          children: [/* @__PURE__ */ m("span", {
+          children: [/* @__PURE__ */ f("span", {
             class: "tb-title",
             children: c.t("widget.title")
           }, void 0, !1, {
             fileName: p,
             lineNumber: 289,
             columnNumber: 11
-          }, this), /* @__PURE__ */ m("button", {
+          }, this), /* @__PURE__ */ f("button", {
             class: "tb-close",
             "aria-label": c.t("widget.close"),
             onClick: it,
@@ -1674,7 +1674,7 @@ function Zr(e) {
           lineNumber: 288,
           columnNumber: 9
         }, this),
-        tt && /* @__PURE__ */ m("div", {
+        tt && /* @__PURE__ */ f("div", {
           class: "tb-banner",
           children: tt
         }, void 0, !1, {
@@ -1682,7 +1682,7 @@ function Zr(e) {
           lineNumber: 295,
           columnNumber: 20
         }, this),
-        nt && /* @__PURE__ */ m("div", {
+        nt && /* @__PURE__ */ f("div", {
           class: "tb-verify",
           children: nt
         }, void 0, !1, {
@@ -1690,10 +1690,10 @@ function Zr(e) {
           lineNumber: 296,
           columnNumber: 26
         }, this),
-        rt && /* @__PURE__ */ m("div", {
+        rt && /* @__PURE__ */ f("div", {
           class: "tb-consent",
           children: [
-            /* @__PURE__ */ m("h4", {
+            /* @__PURE__ */ f("h4", {
               class: "tb-consent-title",
               children: c.t("widget.consentTitle")
             }, void 0, !1, {
@@ -1701,7 +1701,7 @@ function Zr(e) {
               lineNumber: 300,
               columnNumber: 13
             }, this),
-            /* @__PURE__ */ m("p", {
+            /* @__PURE__ */ f("p", {
               class: "tb-consent-body",
               children: c.t("widget.consentBody")
             }, void 0, !1, {
@@ -1709,9 +1709,9 @@ function Zr(e) {
               lineNumber: 301,
               columnNumber: 13
             }, this),
-            /* @__PURE__ */ m("div", {
+            /* @__PURE__ */ f("div", {
               class: "tb-consent-actions",
-              children: [/* @__PURE__ */ m("button", {
+              children: [/* @__PURE__ */ f("button", {
                 class: "tb-btn tb-btn-primary",
                 onClick: cn,
                 children: c.t("widget.consentAllow")
@@ -1719,7 +1719,7 @@ function Zr(e) {
                 fileName: p,
                 lineNumber: 303,
                 columnNumber: 15
-              }, this), /* @__PURE__ */ m("button", {
+              }, this), /* @__PURE__ */ f("button", {
                 class: "tb-btn tb-btn-secondary",
                 onClick: un,
                 children: c.t("widget.consentDeny")
@@ -1739,12 +1739,12 @@ function Zr(e) {
           lineNumber: 299,
           columnNumber: 11
         }, this),
-        a === "loading" && /* @__PURE__ */ m("div", { children: c.t("widget.sending") }, void 0, !1, {
+        a === "loading" && /* @__PURE__ */ f("div", { children: c.t("widget.sending") }, void 0, !1, {
           fileName: p,
           lineNumber: 313,
           columnNumber: 34
         }, this),
-        a === "error" && x && /* @__PURE__ */ m("div", {
+        a === "error" && x && /* @__PURE__ */ f("div", {
           class: "tb-error",
           children: x
         }, void 0, !1, {
@@ -1752,7 +1752,7 @@ function Zr(e) {
           lineNumber: 314,
           columnNumber: 47
         }, this),
-        a === "success" && /* @__PURE__ */ m("div", {
+        a === "success" && /* @__PURE__ */ f("div", {
           class: "tb-success",
           children: c.t("widget.success")
         }, void 0, !1, {
@@ -1760,15 +1760,15 @@ function Zr(e) {
           lineNumber: 316,
           columnNumber: 34
         }, this),
-        (a === "ready" || a === "submitting" || a === "error") && h && /* @__PURE__ */ m("div", { children: [
-          se.length > 1 && /* @__PURE__ */ m("div", {
+        (a === "ready" || a === "submitting" || a === "error") && h && /* @__PURE__ */ f("div", { children: [
+          se.length > 1 && /* @__PURE__ */ f("div", {
             class: "tb-section",
-            children: /* @__PURE__ */ m("div", {
+            children: /* @__PURE__ */ f("div", {
               class: "tb-field",
-              children: [/* @__PURE__ */ m("label", {
+              children: [/* @__PURE__ */ f("label", {
                 class: "tb-label",
                 for: "tb-report-type",
-                children: [c.t("widget.reportTypeLabel"), /* @__PURE__ */ m("span", {
+                children: [c.t("widget.reportTypeLabel"), /* @__PURE__ */ f("span", {
                   class: "tb-req",
                   children: " *"
                 }, void 0, !1, {
@@ -1780,7 +1780,7 @@ function Zr(e) {
                 fileName: p,
                 lineNumber: 323,
                 columnNumber: 19
-              }, this), /* @__PURE__ */ m("select", {
+              }, this), /* @__PURE__ */ f("select", {
                 id: "tb-report-type",
                 class: "tb-input",
                 value: String((l = D == null ? void 0 : D.id) !== null && l !== void 0 ? l : ""),
@@ -1788,7 +1788,7 @@ function Zr(e) {
                   const w = v.target.value;
                   oe(w ? Number(w) : null), R({}), F({});
                 },
-                children: se.map((v) => /* @__PURE__ */ m("option", {
+                children: se.map((v) => /* @__PURE__ */ f("option", {
                   value: String(v.id),
                   children: v.name
                 }, v.id, !1, {
@@ -1811,10 +1811,10 @@ function Zr(e) {
             lineNumber: 321,
             columnNumber: 15
           }, this),
-          /* @__PURE__ */ m("div", {
+          /* @__PURE__ */ f("div", {
             class: "tb-section",
             children: [
-              /* @__PURE__ */ m("div", {
+              /* @__PURE__ */ f("div", {
                 class: "tb-section-title",
                 children: c.t("widget.sectionDetails")
               }, void 0, !1, {
@@ -1822,13 +1822,13 @@ function Zr(e) {
                 lineNumber: 348,
                 columnNumber: 15
               }, this),
-              /* @__PURE__ */ m("div", {
+              /* @__PURE__ */ f("div", {
                 class: "tb-field",
                 children: [
-                  /* @__PURE__ */ m("label", {
+                  /* @__PURE__ */ f("label", {
                     class: "tb-label",
                     for: "tb-title",
-                    children: [c.t("widget.titleLabel"), /* @__PURE__ */ m("span", {
+                    children: [c.t("widget.titleLabel"), /* @__PURE__ */ f("span", {
                       class: "tb-req",
                       children: " *"
                     }, void 0, !1, {
@@ -1841,7 +1841,7 @@ function Zr(e) {
                     lineNumber: 350,
                     columnNumber: 17
                   }, this),
-                  /* @__PURE__ */ m("input", {
+                  /* @__PURE__ */ f("input", {
                     id: "tb-title",
                     class: "tb-input",
                     type: "text",
@@ -1853,7 +1853,7 @@ function Zr(e) {
                     lineNumber: 354,
                     columnNumber: 17
                   }, this),
-                  A && /* @__PURE__ */ m("div", {
+                  A && /* @__PURE__ */ f("div", {
                     class: "tb-error",
                     children: A
                   }, void 0, !1, {
@@ -1867,13 +1867,13 @@ function Zr(e) {
                 lineNumber: 349,
                 columnNumber: 15
               }, this),
-              /* @__PURE__ */ m("div", {
+              /* @__PURE__ */ f("div", {
                 class: "tb-field",
                 children: [
-                  /* @__PURE__ */ m("label", {
+                  /* @__PURE__ */ f("label", {
                     class: "tb-label",
                     for: "tb-email",
-                    children: [c.t("widget.emailLabel"), /* @__PURE__ */ m("span", {
+                    children: [c.t("widget.emailLabel"), /* @__PURE__ */ f("span", {
                       class: "tb-req",
                       children: " *"
                     }, void 0, !1, {
@@ -1886,7 +1886,7 @@ function Zr(e) {
                     lineNumber: 366,
                     columnNumber: 17
                   }, this),
-                  /* @__PURE__ */ m("input", {
+                  /* @__PURE__ */ f("input", {
                     id: "tb-email",
                     class: "tb-input",
                     type: "email",
@@ -1898,7 +1898,7 @@ function Zr(e) {
                     lineNumber: 370,
                     columnNumber: 17
                   }, this),
-                  Qe && /* @__PURE__ */ m("div", {
+                  Qe && /* @__PURE__ */ f("div", {
                     class: "tb-error",
                     children: Qe
                   }, void 0, !1, {
@@ -1906,7 +1906,7 @@ function Zr(e) {
                     lineNumber: 378,
                     columnNumber: 32
                   }, this),
-                  h.project.requireEmailVerification && /* @__PURE__ */ m("div", {
+                  h.project.requireEmailVerification && /* @__PURE__ */ f("div", {
                     class: "tb-hint",
                     children: c.t("widget.emailRequired")
                   }, void 0, !1, {
@@ -1920,7 +1920,7 @@ function Zr(e) {
                 lineNumber: 365,
                 columnNumber: 15
               }, this),
-              D && /* @__PURE__ */ m(Br, {
+              D && /* @__PURE__ */ f(Br, {
                 fields: D.fields,
                 values: b,
                 errors: B,
@@ -1937,10 +1937,10 @@ function Zr(e) {
             lineNumber: 347,
             columnNumber: 13
           }, this),
-          /* @__PURE__ */ m("div", {
+          /* @__PURE__ */ f("div", {
             class: "tb-section",
             children: [
-              /* @__PURE__ */ m("div", {
+              /* @__PURE__ */ f("div", {
                 class: "tb-section-title",
                 children: c.t("widget.sectionContext")
               }, void 0, !1, {
@@ -1948,7 +1948,7 @@ function Zr(e) {
                 lineNumber: 396,
                 columnNumber: 15
               }, this),
-              /* @__PURE__ */ m("button", {
+              /* @__PURE__ */ f("button", {
                 type: "button",
                 class: "tb-pin-btn",
                 onClick: fn,
@@ -1958,16 +1958,16 @@ function Zr(e) {
                 lineNumber: 397,
                 columnNumber: 15
               }, this),
-              X && /* @__PURE__ */ m("div", {
+              X && /* @__PURE__ */ f("div", {
                 class: "tb-pinned",
-                children: [/* @__PURE__ */ m("span", {
+                children: [/* @__PURE__ */ f("span", {
                   class: "tb-pinned-selector",
                   children: X
                 }, void 0, !1, {
                   fileName: p,
                   lineNumber: 402,
                   columnNumber: 19
-                }, this), /* @__PURE__ */ m("button", {
+                }, this), /* @__PURE__ */ f("button", {
                   type: "button",
                   class: "tb-pinned-clear",
                   "aria-label": c.t("widget.pinClear"),
@@ -1983,7 +1983,7 @@ function Zr(e) {
                 lineNumber: 401,
                 columnNumber: 17
               }, this),
-              /* @__PURE__ */ m("div", {
+              /* @__PURE__ */ f("div", {
                 class: "tb-hint",
                 children: c.t("widget.pinHint")
               }, void 0, !1, {
@@ -1997,16 +1997,16 @@ function Zr(e) {
             lineNumber: 395,
             columnNumber: 13
           }, this),
-          /* @__PURE__ */ m("div", {
+          /* @__PURE__ */ f("div", {
             class: "tb-section",
-            children: [/* @__PURE__ */ m("div", {
+            children: [/* @__PURE__ */ f("div", {
               class: "tb-section-title",
               children: c.t("widget.sectionScreenshot")
             }, void 0, !1, {
               fileName: p,
               lineNumber: 418,
               columnNumber: 15
-            }, this), /* @__PURE__ */ m("div", {
+            }, this), /* @__PURE__ */ f("div", {
               class: "tb-hint",
               children: c.t("widget.screenshotNote")
             }, void 0, !1, {
@@ -2019,7 +2019,7 @@ function Zr(e) {
             lineNumber: 417,
             columnNumber: 13
           }, this),
-          /* @__PURE__ */ m("button", {
+          /* @__PURE__ */ f("button", {
             id: "tb-submit-btn",
             class: "tb-submit",
             disabled: a === "submitting",
@@ -2030,7 +2030,7 @@ function Zr(e) {
             lineNumber: 422,
             columnNumber: 13
           }, this),
-          /* @__PURE__ */ m("div", {
+          /* @__PURE__ */ f("div", {
             class: "tb-screenshot-note",
             children: c.t("widget.screenshotHint")
           }, void 0, !1, {
@@ -2053,9 +2053,9 @@ function Zr(e) {
     fileName: p,
     lineNumber: 286,
     columnNumber: 5
-  }, this) : /* @__PURE__ */ m("div", {
+  }, this) : /* @__PURE__ */ f("div", {
     class: "tb-root",
-    children: /* @__PURE__ */ m("button", {
+    children: /* @__PURE__ */ f("button", {
       class: "tb-fab",
       "aria-label": c.t("widget.open"),
       onClick: it,
@@ -2163,8 +2163,8 @@ function ne(e) {
 }
 function ti(e, t) {
   if (ne(e) != "object" || !e) return e;
-  var n = e[Symbol.toPrimitive];
-  if (n !== void 0) {
+  var n;
+  if (typeof Symbol != "undefined" && (n = e[Symbol.toPrimitive]) !== void 0) {
     var r = n.call(e, t || "default");
     if (ne(r) != "object") return r;
     throw new TypeError("@@toPrimitive must return a primitive value.");
@@ -2362,8 +2362,8 @@ function Dt() {
   }
   const r = t.src ? new URL(t.src).origin : location.origin, o = new ri(ii(t.dataset.locale)), i = (e = t.dataset.captureMode) !== null && e !== void 0 ? e : "fullpage", l = t.dataset.highFidelity === "true", s = document.createElement("div");
   s.id = "trackboard-widget", document.body.appendChild(s);
-  const u = t.dataset.shadowMode === "open" ? "open" : "closed", c = s.attachShadow({ mode: u }), f = document.createElement("style");
-  f.textContent = ei(), c.appendChild(f);
+  const u = t.dataset.shadowMode === "open" ? "open" : "closed", c = s.attachShadow({ mode: u }), m = document.createElement("style");
+  m.textContent = ei(), c.appendChild(m);
   const g = document.createElement("style");
   g.textContent = ".tb-highlight{outline:2px dashed #2563eb!important;outline-offset:2px;background:rgba(37,99,235,.08);}", document.head.appendChild(g), kn(qt(Zr, {
     apiBase: r,
